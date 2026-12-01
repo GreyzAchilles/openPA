@@ -74,4 +74,3 @@
 - [ ] 重排 plan.md 里程碑（M1–M6），需灰子过目
 - [ ] M1：接口契约草案（五个接口，含 DeviceCapabilityAdapter）+ 人格 schema + 三份 ADR + echo loop 绿灯
 - [ ] 简历投递是否有时间截点？有的话里程碑按日期倒推重排
-- [ ] 网络恢复后推送本地积压提交（8e270d4 起，GitHub SSL 握手失败）
