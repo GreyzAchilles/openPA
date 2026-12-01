@@ -16,7 +16,7 @@
 ## 当前开发任务（新 session 从这里接手）
 
 1. **载体决策讨论**（需灰子拍板，开发 agent 备选项与依据）：
-   - 安卓壳方案：Capacitor / React Native / 原生 Kotlin + WebView，权衡见下方待决策项
+   - ~~安卓壳方案~~ 已定：原生 Kotlin + WebView 承载 TS 内核（2026-12-01）
    - 第一批手机权限 / 系统能力清单（哪些做成第一批工具）
    - CLI 与 Web 观察窗的去留：降级为开发调试工具，还是保留为交付物之一
 2. 决策落定后：重排 plan.md 里程碑 → 启动 M1（接口契约草案 + 人格 schema + 三份 ADR + echo loop）
@@ -41,7 +41,7 @@
 
 ### 待决策项（阻塞 M1 后的载体接入，不阻塞接口契约本身）
 
-- **安卓壳方案**：Capacitor（web 技术栈直搬，工具链最轻）/ RN（原生体验好，桥接成本高）/ 原生 Kotlin + WebView 承载 TS 内核（权限能力最全，双语言）。需结合灰子的安卓开发经验与调试设备情况定。
+- **安卓壳方案**：已定，原生 Kotlin + WebView 承载 TS 内核（2026-12-01 灰子拍板）。Kotlin 管权限与系统能力，JS Bridge 暴露为 DeviceCapabilityAdapter 工具，TS 内核不感知安卓 API。
 - **第一批权限/能力**：候选如通知读取、日历、联系人、位置、短信、闹钟/提醒。第一批宜小而可演示。
 - **DeviceCapabilityAdapter**：是否作为第五个核心接口进入 M1 冻结清单。
 
@@ -66,6 +66,7 @@
   - [x] GitHub 公开仓库建立与 remote 关联（https://github.com/GreyzAchilles/openPA，已推送）
   - [x] homerepo/repos/product.md 登记指针（提交 48b72b3，已 push）
 - 15:23 灰子变更定位：第一版本为安卓 agent app（有人格的私人助理）；声明 plan/Progress 双文档角色。plan.md 升 v0.2.0，本文件同步；里程碑与交付形式待重排。
+- 安卓壳方案已定：原生 Kotlin + WebView 承载 TS 内核（2026-12-01 灰子拍板）。Kotlin 管权限与系统能力，JS Bridge 暴露为 DeviceCapabilityAdapter 工具，TS 内核不感知安卓 API。
 
 ## 待办与悬而未决
 

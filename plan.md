@@ -60,6 +60,8 @@
 
 **待重审**：monorepo 分包（cli / web 包的地位随交付形式变化）；Node 适配器是否仍是第一阶段主适配器。
 
+**已定（2026-12-01）**：安卓壳采用**原生 Kotlin + WebView 承载 TS 内核**。权限能力最全，代价是双语言。桥接边界：Kotlin 侧负责权限申请与系统能力，经 JS Bridge 暴露为 `DeviceCapabilityAdapter` 的工具；TS 内核不感知安卓 API。
+
 ## 四、里程碑（待重排）
 
 M0（仓库与规范）已完成。M1–M6 原按 CLI + Web 观察窗排布，安卓定位下顺序与验收物需要重定，重排结论落定前以 Progress.md 的待办为准。
