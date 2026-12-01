@@ -47,11 +47,11 @@
   - [x] 本地仓库 `D:\GithubPlay\WorkSpace\openPA` 建立（git init，主分支 main）
   - [x] plan.md（开发计划 v0.1.0）
   - [x] Progress.md（本文件）
-  - [ ] GitHub 公开仓库建立与 remote 关联（gh 未登录，待处理后推送）
-  - [ ] homerepo/repos/product.md 登记指针
+  - [x] GitHub 公开仓库建立与 remote 关联（Greyz 网页建仓，15:09 关联 origin 并推送 main）
+  - [x] homerepo/repos/product.md 登记指针（提交 48b72b3，已 push）
 
 ## 待办与悬而未决
 
-- [ ] gh CLI 登录（阻塞 GitHub 建仓与推送）
+- [x] GitHub 建仓与推送（2026-12-01 15:09 完成，https://github.com/GreyzAchilles/openPA）
 - [ ] 简历投递是否有时间截点？有的话里程碑按日期倒推重排
 - [ ] M1 启动：四个接口契约草案 + 人格 schema + 三份 ADR
