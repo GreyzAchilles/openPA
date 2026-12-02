@@ -6,7 +6,7 @@
 
 | 版本 | 日期 | 作者 | 变更内容 |
 |------|------|------|---------|
-| v0.12.0 | 2026-12-02 | Greyz & Alice | **M2 验收达成（真机）**：Xiaomi 13 Ultra / Android 16（API 36）四项全过——第一屏渲染 / echo 对话 / Bridge 自检真实描述符 / 杀进程重启无崩溃（证据 .openpa/m2-acceptance/01–05.png，gitignore 内）。gradle 门 14/14 + APK 1.23MB；TS 五门 205/205。**lead 修真机 bug 一处**：createWindowBridgeClient 脱绑调用原生 postMessage（non-injected object），改 post.call(bridge, json) + 3 回归用例（Node 替身测不出，真机验收价值实证）。A 包工具链就位（JDK 17.0.21.1 / SDK 36 / Gradle 8.11.1，C:\Android）。**待灰子确认 commit+push（E2）** |
+| v0.12.0 | 2026-12-02 | Greyz & Alice | **M2 验收达成（真机）**：Xiaomi 13 Ultra / Android 16（API 36）四项全过——第一屏渲染 / echo 对话 / Bridge 自检真实描述符 / 杀进程重启无崩溃（证据 .openpa/m2-acceptance/01–05.png，gitignore 内）。gradle 门 14/14 + APK 1.23MB；TS 五门 205/205。**lead 修真机 bug 一处**：createWindowBridgeClient 脱绑调用原生 postMessage（non-injected object），改 post.call(bridge, json) + 3 回归用例（Node 替身测不出，真机验收价值实证）。A 包工具链就位（JDK 17.0.21.1 / SDK 36 / Gradle 8.11.1，C:\Android）。**灰子 17:47 确认，commit+push 已执行（`5c57dea`），M2 关闭** |
 | v0.11.0 | 2026-12-02 | Greyz & Alice | **M2 已启动**（灰子指示 lead 出 PRD 派 v4.1-flash-1017 子 agent）：[M2-prd.md](docs/drafts/M2-prd.md) v0.1.1，四包并行（A 环境 / B Kotlin 壳 / C WebView 第一屏 / D B2 修复）；**B/C/D 代码完成**（B2 关闭：bridge 27 用例；C：echo 分支 + 第一屏 + 5 用例，全套 202 绿；B：Gradle 工程 + 14 JVM 单测，构建待环境），A 工具链安装中；lead 抽查发现并责成修复 copyWebviewBundle 路径 bug（PRD 措辞根因）。**H1 闭合**：灰子指示 tabbit 浏览器实测（[oauth-live-tests-browser.md](docs/references/oauth-live-tests-browser.md)）——O2a 接受 / O2b 拒绝 + 确切文案 / O7 64 位小写 hex，保守值全维持（决策 28）；oauth-live-tests v0.1.1 / to_be_answered v0.5.0。本轮文档未 commit（随 M2 里程碑按 E2 走） |
 | v0.10.0 | 2026-12-02 | Greyz & Alice | 灰子第二轮总览批示落盘：**F1 一期暴力余弦、二期尝试 ObjectBox**（ADR-002 **v1.2.1** 注记、决策 19 同步，契约零动作）；**F4 Apache-2.0，LICENSE 已添加**；G 组 D-I1~D-I8 均入二期（D-I4 M5 保留调试页分段、D-I3 一期可做 fact 半衰期调研）；B5–B7 自行排期。to_be_answered **v0.4.0**（合并修复灰子编辑器旧缓冲回退的详情节，批示全保留）；新增任务 10 二期 backlog。commit+push（E2 节奏） |
 | v0.9.0 | 2026-12-02 | Greyz & Alice | 三线调研/实测完成落盘（objectbox.md 403 行 / oauth-live-tests.md 287 行 / intersoulligence-memory-persona.md 329 行，均 v4.1-flash-1017，lead 审阅合格）。灰子批示：**spike 不做**、**Q7 灰子自行调研/实测**、**ObjectBox 主线待灰子看报告后给意见**（调研建议不进 M3）。OAuth D 组四项实测完成：保守值维持（O11 权威结论：浏览器回调不受 app NSC 约束，M4 硬前置降级为防御性配置）。to_be_answered **v0.3.0**（新增 F ObjectBox 取舍 / G 借鉴 D-I1~8 / H1 配合清单）；本文件回写。commit+push（E2 节奏） |
@@ -23,7 +23,7 @@
 
 ## 当前阶段
 
-**M0 已完成；M1 验收达成、已 commit 并已 push（2026-12-02，灰子授权，`c752189` 在公开仓库）：契约 v0.2.2（形状零变化）、四份 ADR accepted（002 v1.2.0 / 004 v1.3.0）；D1 嵌入降级修复完成，13 测试文件 187 用例全绿；typecheck / test / build / bundle:webview / CLI 冒烟五门全绿。开放项清单首轮批示已落盘（R3/R5/R6/E1/E2）。**三线调研/实测已完成落盘**（objectbox.md / oauth-live-tests.md / intersoulligence-memory-persona.md）：灰子已看报告并第二轮批示：**F1 一期暴力余弦、二期尝试 ObjectBox**（ADR-002 v1.2.1 注记）；**F4 LICENSE = Apache-2.0（已添加）**；G 组借鉴除 D-I4（M5 保留调试页分段）与 D-I3（一期可做 fact 半衰期调研）外均入二期；B5–B7 自行排期；Q7 灰子自行调研/实测。[to_be_answered.md](docs/to_be_answered.md) v0.5.0。**M2 验收达成（2026-12-02 17:45 真机四项全过），待灰子确认 commit+push（E2）**。**H1 已闭合**（浏览器实测，保守值全维持，决策 28）。**M3 向量方案已定（暴力余弦，Q7 待灰子实测结论，12-09 前需结论）**。整体计划见 [plan.md](plan.md)。
+**M0 已完成；M1 验收达成、已 commit 并已 push（2026-12-02，灰子授权，`c752189` 在公开仓库）：契约 v0.2.2（形状零变化）、四份 ADR accepted（002 v1.2.0 / 004 v1.3.0）；D1 嵌入降级修复完成，13 测试文件 187 用例全绿；typecheck / test / build / bundle:webview / CLI 冒烟五门全绿。开放项清单首轮批示已落盘（R3/R5/R6/E1/E2）。**三线调研/实测已完成落盘**（objectbox.md / oauth-live-tests.md / intersoulligence-memory-persona.md）：灰子已看报告并第二轮批示：**F1 一期暴力余弦、二期尝试 ObjectBox**（ADR-002 v1.2.1 注记）；**F4 LICENSE = Apache-2.0（已添加）**；G 组借鉴除 D-I4（M5 保留调试页分段）与 D-I3（一期可做 fact 半衰期调研）外均入二期；B5–B7 自行排期；Q7 灰子自行调研/实测。[to_be_answered.md](docs/to_be_answered.md) v0.5.0。**M2 已关闭（2026-12-02 17:45 真机四项全过，17:48 灰子确认 commit+push，`5c57dea` 在公开仓库）**。**H1 已闭合**（浏览器实测，保守值全维持，决策 28）。**M3 向量方案已定（暴力余弦，Q7 待灰子实测结论，12-09 前需结论）**。整体计划见 [plan.md](plan.md)。
 
 ## 当前开发任务（新 session 从这里接手）
 
@@ -37,7 +37,7 @@
    - [x] **验证全绿（2026-12-02 13:38）**：typecheck ✓ → test 176/176 ✓ → build ✓ → bundle:webview ✓（dist/openpa-webview.js 36.1kb）→ CLI 冒烟 ✓（echo 管道输入：两条回复 + /events 完整事件序列 + exit 0）。**M1 验收达成**。
    - [x] 灰子过目 + 提交已决：14:20 授权 commit（`c752189`）、15:25 授权 push（E2 节奏落定，见决策 24 / 待办区）。
 5. **挂起（勿自行发 embedding 实测请求）**：开放问题 7——ObjectBox 调研已完成（[objectbox.md](docs/references/objectbox.md)）：**不生成 embedding，三事实（模型 id / dimensions vs dimension / text_type）仍全部需要实测**；**灰子 2026-12-02 二次批示：Q7 由灰子自行调研/实测**。开放问题 10（M3 向量收窄档位）仍等灰子调研。实现侧已留好开关：TokenDanceModel 构造参数 `embeddingDimensionsParam`（缺省 'dimensions'）。
-6. **M2 验收达成（2026-12-02 17:45，待灰子确认 commit+push）**：任务合同 [docs/drafts/M2-prd.md](docs/drafts/M2-prd.md) v0.1.1。四子 agent（tokendance-v4.1-flash-1017，写域互斥）全部完成：
+6. **M2 已关闭（2026-12-02 17:45 真机验收达成，17:48 commit+push `5c57dea`）**：任务合同 [docs/drafts/M2-prd.md](docs/drafts/M2-prd.md) v0.1.1。四子 agent（tokendance-v4.1-flash-1017，写域互斥）全部完成：
    - **A m2-env-setup（完成）**：JDK 17.0.21.1 → C:\Android\jdk-17、SDK → C:\Android\Sdk（platform-tools 37.0.3 / android-36 rev2 / build-tools 36.0.0）、Gradle 8.11.1 → C:\Android\gradle-8.11.1；用户级环境变量（REG_EXPAND_SZ 保持）。偏差如实记录：licenses 兼容补齐（cmdline-tools 23.0 废弃 --licenses）、archive 直落缺 package.xml（AGP 读 source.properties 不受影响）；下载缓存 C:\Android\downloads 590.8MB 待清理。报告 [m2-env-setup.md](docs/references/m2-env-setup.md)。
    - **B m2-kotlin-shell（完成，构建门绿）**：apps/android 完整 Gradle 工程（AGP 8.10.1 / Kotlin 2.1.21 / wrapper 8.11.1 / minSdk 26 / compileSdk 36）；MainActivity（WebViewAssetLoader https 本地域 + JSONObject.quote 回包 + Handler 切 UI 线程）；BridgeDispatcher 纯类（device.listCapabilities 真实描述符 / auth.status→null / 其余 native_error「M3/M4」）；**14 JVM 单测全绿 + assembleDebug APK 1.23MB**；copyWebviewBundle task（**源路径已修 `../../dist/`**，lead 抽查发现 PRD 措辞误导 bug，B 修复报告 v0.1.1）。报告 [m2-kotlin-shell.md](docs/references/m2-kotlin-shell.md)。
    - **C m2-webview-ui（完成）**：entry.ts echo 分支（engineId='echo'→EchoEngine 免 modelId；tokendance 原样；未知抛错）+ window.openpaBootstrap 最小全局暴露；第一屏三件套 assets/www/（聊天气泡 / Bridge 自检按钮 / 事件日志开关 / 三组降级提示）；新增 webviewEntry.test.ts 5 用例；bundle 41.1kb。报告 [m2-webview-ui.md](docs/references/m2-webview-ui.md)。
@@ -45,7 +45,7 @@
    - **lead 验证门（17:26–17:45，全绿）**：TS 五门 typecheck / **205/205** / build / bundle 41.1kb / CLI 冒烟；gradle `:app:testDebugUnitTest` **14/14** + `:app:assembleDebug` APK 1,292,334 B（assets 内含 bundle 42072 B 与 www 三件套，copyWebviewBundle 实证）。
    - **lead 源码修复 1 处（真机验收发现，M1 先例）**：BridgeClient.createWindowBridgeClient 把原生 postMessage 摘下脱绑调用 → 真机报「Java bridge method can't be invoked on a non-injected object」；改 `post.call(bridge, json)` 保持接收者绑定 + bridge.test.ts 3 回归用例（接收者断言 / 接收者依赖型替身 / 降级口径不变），27→30。子 agent 随会话重启失联，lead 直修。
    - **真机验收四项全过（Xiaomi 13 Ultra / Android 16 / API 36，adb ec4ee173）**：① 第一屏渲染（02-after-fix.png）② echo 对话 hello→[echo] hello（03-echo-chat.png）③ Bridge 自检渲染 Kotlin 真实描述符 JSON（04-bridge-selfcheck.png）④ force-stop 冷启动回「echo 就绪」、logcat 无 FATAL（05-restart.png）。证据在 .openpa/m2-acceptance/（gitignore 内，不进仓库）。首装曾暴露脱绑 bug（01-first-screen.png 降级提示），修复后复验全过。
-   - **当前任务：请灰子确认 M2 commit+push（E2）**。下一里程碑 M3（12-09 开工，Q7 需灰子实测结论）。
+   - **M2 已关闭（`5c57dea` 已 push）**。下一里程碑 M3（12-09 开工，Q7 需灰子实测结论）。
 7. **已决与 backlog（2026-12-02）**：
    - ~~D1【高】嵌入路径抛穿 loop~~ **已修复（灰子 14:10 选降级方案，子 agent 执行）**：injector.select 的 query embed / vector.search 失败 → 可恢复码 notice、其它 error 事件，降级纯关键词检索 similarity=0；flush 失败批次重新入队不丢项、双写失败逐项兜底；syncIndex 单项失败按 stale 重排；loop.ts 未动。it.fails 转正 + 新增 11 用例。语义记入契约 v0.2.1 §8 与 ADR-002 v1.2.0。取舍两处（lead 认可）：无凭据轮 notice 为 2 条（嵌入 + 补全各一）；memory.embedded 只报双写成功项。
    - ~~D2【中】错误码口径差~~ **已收敛（D-E，文档对齐、实现不动）**：auth_required=未绑定；auth_invalid=Recovery-Action 明示 reauthorize；model_unauthorized=无该头的裸 401/403（传输层码保留）。ADR-004 v1.2.0 决策 10 措辞修订 + 契约 v0.2.1 §2 注。
@@ -209,7 +209,7 @@
 - 17:41 gradle 门绿：**单测 14/14 + APK 1.23MB**；assets 核验（bundle 42072 B + www 三件套）；adb install Success。
 - 17:42 首装真机暴露 bug：第一屏渲染但内核启动失败「non-injected object」——createWindowBridgeClient 脱绑调用原生 postMessage（Node 替身测不出）。子 agent 随会话重启失联，lead 按 M1 先例直修：post.call(bridge, json) + 3 回归用例（bridge 27→30，全套 205/205）；增量 gradle 2s 重打包、重装。
 - 17:44–17:45 **真机验收四项全过**：echo 就绪绿标 / hello→[echo] hello / Bridge 自检真实描述符 / force-stop 冷启动无崩溃（logcat 无 FATAL）。截屏证据 .openpa/m2-acceptance/01–05.png。本文件 **v0.12.0** 回写。**M2 验收达成**。
-- 17:48 灰子确认 M2 commit+push（E2），lead 执行：M2 全部源码/测试/四报告/PRD/H1 闭合文档/脱绑修复一次提交并 push 公开仓库（hash 下轮回填）。
+- 17:48 灰子确认 M2 commit+push（E2），lead 执行：M2 全部源码/测试/四报告/PRD/H1 闭合文档/脱绑修复一次提交并 push 公开仓库，**`5c57dea`**（33 文件，+3728/−60，f159ac5..5c57dea）。**M2 关闭**。
 
 ## 待办与悬而未决
 
