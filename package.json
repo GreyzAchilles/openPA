@@ -1,0 +1,25 @@
+{
+  "name": "openpa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "开源 personal agent：agent 的身份不由模型决定。分层记忆 + 声明式人格与引擎解耦。",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "typecheck": "tsc -b && tsc -p tsconfig.tests.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bundle:webview": "esbuild packages/adapters/src/webview/entry.ts --bundle --format=iife --target=es2022 --outfile=dist/openpa-webview.js",
+    "cli": "node packages/cli/dist/index.js"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "fake-indexeddb": "^6.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0"
+  }
+}

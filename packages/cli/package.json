@@ -1,0 +1,18 @@
+{
+  "name": "@openpa/cli",
+  "version": "0.1.0",
+  "description": "内核调试工具：Node 适配器 + 事件流打印 REPL。观察只出不进，只订阅 ObservableEventStream。",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "openpa": "./dist/index.js"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@openpa/adapters": "workspace:*",
+    "@openpa/core": "workspace:*"
+  }
+}

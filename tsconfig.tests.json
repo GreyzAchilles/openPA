@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false,
+    "noEmit": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@openpa/core": ["./packages/core/src/index.ts"],
+      "@openpa/adapters": ["./packages/adapters/src/index.ts"]
+    }
+  },
+  "include": ["tests", "packages/core/test", "packages/adapters/test", "vitest.config.ts"]
+}
