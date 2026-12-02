@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { AdapterError } from '@openpa/core';
 import type { BridgeMessage } from '@openpa/core';
-import { BridgeClient, METHOD_TIMEOUTS } from '@openpa/adapters';
+import { BridgeClient, createWindowBridgeClient, METHOD_TIMEOUTS } from '@openpa/adapters';
 import type { BridgeScheduler } from '@openpa/adapters';
 import { FakeBridge } from '../helpers.js';
 
@@ -302,5 +302,342 @@ describe('错误响应 ok:false → AdapterError 映射', () => {
     const err = await rejection(pending);
     expect(err.code).toBe('model_unavailable');
     expect(err.retryable).toBe(true);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* 畸形消息防护（backlog B2）：静默忽略、绝不抛穿                      */
+/* ------------------------------------------------------------------ */
+
+describe('畸形消息防护（backlog B2）：静默忽略、绝不抛穿', () => {
+  /** 记录 Promise 结算状态；allowMicrotasks() 后读取（resolve/reject 同步触发，反应在微任务）。 */
+  function watch(promise: Promise<unknown>): () => string {
+    let state = 'pending';
+    promise.then(
+      () => {
+        state = 'resolved';
+      },
+      () => {
+        state = 'rejected';
+      },
+    );
+    return () => state;
+  }
+
+  function allowMicrotasks(): Promise<void> {
+    return Promise.resolve();
+  }
+
+  it('v!==1 的 res / evt 被忽略（v=2 不结算在途请求、不派发事件）', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call<string>('auth.status');
+    const state = watch(pending);
+    const seen: string[] = [];
+    bridge.client.onEvent((event) => {
+      seen.push(event);
+    });
+
+    expect(() =>
+      bridge.client.handleMessage(JSON.stringify({ v: 2, kind: 'res', id: 'b1', ok: true, result: 'v2' })),
+    ).not.toThrow();
+    expect(() =>
+      bridge.client.handleMessage(JSON.stringify({ v: 2, kind: 'evt', event: 'notice', payload: {} })),
+    ).not.toThrow();
+
+    await allowMicrotasks();
+    expect(state()).toBe('pending');
+    expect(bridge.timers[0].cleared).toBe(false);
+    expect(seen).toEqual([]);
+
+    bridge.respond('b1', 'v1');
+    await expect(pending).resolves.toBe('v1');
+  });
+
+  it('非对象 JSON（数字 / 字符串 / null / 布尔 / 数组）一律忽略', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call<string>('auth.status');
+    const state = watch(pending);
+
+    for (const json of ['123', '"str"', 'null', 'true', '[]', '{}']) {
+      expect(() => bridge.client.handleMessage(json)).not.toThrow();
+    }
+
+    await allowMicrotasks();
+    expect(state()).toBe('pending');
+    bridge.respond('b1', 'real');
+    await expect(pending).resolves.toBe('real');
+  });
+
+  it('ok:false 缺 error：忽略且不抛，在途请求继续等待（定时器不清理）', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call('device.invoke', {
+      call: { id: 'c1', name: 'calendar.read', arguments: {} },
+    });
+    const state = watch(pending);
+
+    expect(() =>
+      bridge.client.handleMessage(JSON.stringify({ v: 1, kind: 'res', id: 'b1', ok: false })),
+    ).not.toThrow();
+
+    await allowMicrotasks();
+    expect(state()).toBe('pending');
+    expect(bridge.timers[0].cleared).toBe(false);
+
+    bridge.respondError('b1', 'permission_denied', '用户拒绝');
+    const err = await rejection(pending);
+    expect(err.code).toBe('permission_denied');
+  });
+
+  it('error 缺 code / message 或两者非字符串：忽略（不结算在途请求）', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call<string>('auth.status');
+    const state = watch(pending);
+
+    const badErrors: unknown[] = [
+      {},
+      { code: 'native_error' },
+      { message: 'msg only' },
+      { code: 42, message: 'bad code' },
+      { code: 'native_error', message: 42 },
+      { code: null, message: null },
+    ];
+    for (const error of badErrors) {
+      expect(() =>
+        bridge.client.handleMessage(JSON.stringify({ v: 1, kind: 'res', id: 'b1', ok: false, error })),
+      ).not.toThrow();
+    }
+
+    await allowMicrotasks();
+    expect(state()).toBe('pending');
+    expect(bridge.timers[0].cleared).toBe(false);
+
+    bridge.respond('b1', 'still-alive');
+    await expect(pending).resolves.toBe('still-alive');
+  });
+
+  it('res 缺 id 或 id 非字符串：忽略', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call<string>('auth.status');
+    const state = watch(pending);
+
+    const missingId = { v: 1, kind: 'res', ok: true, result: 'ghost' };
+    const badId = { v: 1, kind: 'res', id: 42, ok: true, result: 'ghost' };
+    const nullId = { v: 1, kind: 'res', id: null, ok: false, error: { code: 'c', message: 'm' } };
+    expect(() => bridge.client.handleMessage(JSON.stringify(missingId))).not.toThrow();
+    expect(() => bridge.client.handleMessage(JSON.stringify(badId))).not.toThrow();
+    expect(() => bridge.client.handleMessage(JSON.stringify(nullId))).not.toThrow();
+
+    await allowMicrotasks();
+    expect(state()).toBe('pending');
+    bridge.respond('b1', 'ok');
+    await expect(pending).resolves.toBe('ok');
+  });
+
+  it('ok 非布尔（字符串 / 数字 / null / 缺失）：忽略', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call<string>('auth.status');
+    const state = watch(pending);
+
+    const badOks: unknown[] = ['true', 1, 0, null];
+    for (const ok of badOks) {
+      expect(() =>
+        bridge.client.handleMessage(JSON.stringify({ v: 1, kind: 'res', id: 'b1', ok, result: 'x' })),
+      ).not.toThrow();
+      expect(() =>
+        bridge.client.handleMessage(JSON.stringify({ v: 1, kind: 'res', id: 'b1', ok, error: { code: 'c', message: 'm' } })),
+      ).not.toThrow();
+    }
+    expect(() =>
+      bridge.client.handleMessage(JSON.stringify({ v: 1, kind: 'res', id: 'b1', result: 'x' })),
+    ).not.toThrow();
+
+    await allowMicrotasks();
+    expect(state()).toBe('pending');
+    bridge.respond('b1', 'real');
+    await expect(pending).resolves.toBe('real');
+  });
+
+  it('evt 缺 event 或 event 非字符串：不派发、不抛', () => {
+    const bridge = new FakeBridge();
+    const seen: [string, unknown][] = [];
+    bridge.client.onEvent((event, payload) => {
+      seen.push([event, payload]);
+    });
+
+    const badEvents: unknown[] = [
+      { v: 1, kind: 'evt', payload: { a: 1 } },
+      { v: 1, kind: 'evt', event: 42, payload: {} },
+      { v: 1, kind: 'evt', event: null, payload: {} },
+    ];
+    for (const msg of badEvents) {
+      expect(() => bridge.client.handleMessage(JSON.stringify(msg))).not.toThrow();
+    }
+    expect(seen).toEqual([]);
+
+    bridge.pushEvent('notice', { kind: 'top_up_balance' });
+    expect(seen).toEqual([['notice', { kind: 'top_up_balance' }]]);
+  });
+
+  it('kind 非 res / evt（含 req 回灌、未知 kind）：忽略', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call<string>('auth.status');
+    const state = watch(pending);
+
+    for (const kind of ['req', 'unknown', '']) {
+      expect(() =>
+        bridge.client.handleMessage(
+          JSON.stringify({ v: 1, kind, id: 'b1', ok: true, result: 'x', event: 'e' }),
+        ),
+      ).not.toThrow();
+    }
+
+    await allowMicrotasks();
+    expect(state()).toBe('pending');
+    bridge.respond('b1', 'real');
+    await expect(pending).resolves.toBe('real');
+  });
+
+  it('合法 ok:true 缺 result：按 undefined resolve（现行为保留）', async () => {
+    const bridge = new FakeBridge();
+    const pending = bridge.client.call<undefined>('auth.status');
+    bridge.client.handleMessage(JSON.stringify({ v: 1, kind: 'res', id: 'b1', ok: true }));
+    await expect(pending).resolves.toBeUndefined();
+    expect(bridge.timers[0].cleared).toBe(true);
+  });
+
+  it('合法 ok:false 仍正常 reject（对照）：retryable 布尔透传，缺省 / 非法值回落 false', async () => {
+    const bridge = new FakeBridge();
+
+    const withRetryable = bridge.client.call('net.complete', { req: { messages: [] } });
+    bridge.client.handleMessage(
+      JSON.stringify({
+        v: 1,
+        kind: 'res',
+        id: 'b1',
+        ok: false,
+        error: { code: 'model_unavailable', message: '上游 5xx', retryable: true },
+      }),
+    );
+    const retryableErr = await rejection(withRetryable);
+    expect(retryableErr.code).toBe('model_unavailable');
+    expect(retryableErr.message).toBe('上游 5xx');
+    expect(retryableErr.retryable).toBe(true);
+
+    const missingRetryable = bridge.client.call('auth.status');
+    bridge.client.handleMessage(
+      JSON.stringify({
+        v: 1,
+        kind: 'res',
+        id: 'b2',
+        ok: false,
+        error: { code: 'auth_invalid', message: 'HTTP 403' },
+      }),
+    );
+    expect((await rejection(missingRetryable)).retryable).toBe(false);
+
+    const badRetryable = bridge.client.call('auth.revoke');
+    bridge.client.handleMessage(
+      JSON.stringify({
+        v: 1,
+        kind: 'res',
+        id: 'b3',
+        ok: false,
+        error: { code: 'native_error', message: 'x', retryable: 'yes' },
+      }),
+    );
+    expect((await rejection(badRetryable)).retryable).toBe(false);
+  });
+});
+
+/**
+ * M2 真机回归（lead 修，2026-12-02）：createWindowBridgeClient 的 send 回调必须
+ * 保持接收者绑定——Android @JavascriptInterface 原生方法脱离注入对象调用会报
+ * "Java bridge method can't be invoked on a non-injected object"。
+ * Node 替身若不用 this 则测不出，故此处替身显式依赖接收者。
+ */
+describe('createWindowBridgeClient：接收者绑定（M2 真机回归）', () => {
+  interface BridgeWindow {
+    OpenPABridge: { postMessage: (json: string) => void };
+    __openpaOnBridgeMessage?: (json: string) => void;
+  }
+
+  function withWindow<T>(win: BridgeWindow, fn: () => T): T {
+    const holder = globalThis as unknown as { window?: unknown };
+    const had = Object.prototype.hasOwnProperty.call(globalThis, 'window');
+    const saved = holder.window;
+    holder.window = win;
+    try {
+      return fn();
+    } finally {
+      if (had) holder.window = saved;
+      else delete holder.window;
+    }
+  }
+
+  /** 替身：记录接收者并同步回 res（模拟 Kotlin evaluateJavascript 回传）。 */
+  function respondingBridge(onCall: (receiver: unknown) => void): BridgeWindow {
+    const win = {} as BridgeWindow;
+    win.OpenPABridge = {
+      postMessage(json: string): void {
+        onCall(this);
+        const msg = JSON.parse(json) as Extract<BridgeMessage, { kind: 'req' }>;
+        win.__openpaOnBridgeMessage?.(
+          JSON.stringify({ v: 1, kind: 'res', id: msg.id, ok: true, result: 'pong' }),
+        );
+      },
+    };
+    return win;
+  }
+
+  it('postMessage 以注入对象为接收者调用（this === window.OpenPABridge）', async () => {
+    let receiver: unknown;
+    const win = respondingBridge((r) => {
+      receiver = r;
+    });
+    await withWindow(win, async () => {
+      const client = createWindowBridgeClient();
+      expect(client).not.toBeNull();
+      await expect(client!.call('device.listCapabilities')).resolves.toBe('pong');
+      expect(receiver).toBe(win.OpenPABridge);
+    });
+  });
+
+  it('接收者依赖型替身（模拟原生绑定）：脱绑调用会抛错，修复后 call 成功', async () => {
+    const win = {} as BridgeWindow;
+    const nativeLike = {
+      bindingToken: 'native-binding',
+      postMessage(json: string): void {
+        // 原生桥语义：this 不是注入对象即失败（脱绑调用时 this 为 undefined）。
+        const token = (this as { bindingToken?: string } | undefined)?.bindingToken;
+        if (token !== 'native-binding') {
+          throw new Error("Java bridge method can't be invoked on a non-injected object");
+        }
+        const msg = JSON.parse(json) as Extract<BridgeMessage, { kind: 'req' }>;
+        win.__openpaOnBridgeMessage?.(
+          JSON.stringify({ v: 1, kind: 'res', id: msg.id, ok: true, result: 'pong' }),
+        );
+      },
+    };
+    win.OpenPABridge = nativeLike;
+    await withWindow(win, async () => {
+      const client = createWindowBridgeClient();
+      expect(client).not.toBeNull();
+      await expect(client!.call('auth.status')).resolves.toBe('pong');
+    });
+  });
+
+  it('Bridge 未注入 / postMessage 非函数：仍返回 null（降级口径不变）', () => {
+    const holder = globalThis as unknown as { window?: unknown };
+    const had = Object.prototype.hasOwnProperty.call(globalThis, 'window');
+    const saved = holder.window;
+    try {
+      holder.window = {};
+      expect(createWindowBridgeClient()).toBeNull();
+      holder.window = { OpenPABridge: { postMessage: 'not-a-function' } };
+      expect(createWindowBridgeClient()).toBeNull();
+    } finally {
+      if (had) holder.window = saved;
+      else delete holder.window;
+    }
   });
 });

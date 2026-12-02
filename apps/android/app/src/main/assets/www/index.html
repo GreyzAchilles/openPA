@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1115" />
+    <meta name="color-scheme" content="dark" />
+    <title>openPA · 小帕</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="title-row">
+        <h1>openPA</h1>
+        <span id="status-badge" class="badge badge-pending">启动中</span>
+      </div>
+      <p class="subtitle">本地内核 · 小帕</p>
+      <div class="toolbar">
+        <button id="bridge-check-button" class="button button-ghost" type="button" disabled>
+          Bridge 自检
+        </button>
+        <label class="toggle" for="event-log-toggle">
+          <input id="event-log-toggle" type="checkbox" />
+          <span>事件日志</span>
+        </label>
+      </div>
+    </header>
+
+    <main id="chat" class="chat">
+      <ul id="message-list" class="messages" role="log" aria-live="polite" aria-label="对话消息"></ul>
+    </main>
+
+    <section id="event-log-panel" class="event-log" aria-label="事件日志" hidden>
+      <div class="event-log-head">
+        <span>最小事件日志（M5 完整调试页前占位）</span>
+        <button id="event-log-clear" class="button button-ghost button-small" type="button">清空</button>
+      </div>
+      <ol id="event-log-list" class="event-log-list"></ol>
+    </section>
+
+    <footer class="composer">
+      <label class="sr-only" for="message-input">给小帕发消息</label>
+      <textarea
+        id="message-input"
+        class="input"
+        rows="1"
+        placeholder="给小帕发消息…"
+        enterkeyhint="send"
+        disabled
+      ></textarea>
+      <button id="send-button" class="button button-primary" type="button" disabled>发送</button>
+    </footer>
+
+    <!-- bundle 由 B 包 Gradle task 从仓库根 dist/ 复制到 assets 根（../openpa-webview.js）。 -->
+    <script src="../openpa-webview.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

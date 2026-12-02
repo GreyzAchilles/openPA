@@ -25,6 +25,14 @@ const defaultScheduler: BridgeScheduler = {
   clear: (h) => clearTimeout(h as Parameters<typeof clearTimeout>[0]),
 };
 
+/** 契约 §6：协议版本冻结为 1，不兼容变更走 ADR。 */
+const BRIDGE_PROTOCOL_VERSION = 1;
+
+/** 消息必须是普通 JSON 对象（数组 / null / 原始值均不是合法消息）。 */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 /**
  * Bridge 消息协议 v1（冻结）：JSON 字符串、请求-响应按 id 关联、Kotlin 可主动推 evt。
  * TS → Kotlin：window.OpenPABridge.postMessage(json)（@JavascriptInterface）。
@@ -65,31 +73,64 @@ export class BridgeClient {
     });
   }
 
-  /** Kotlin → TS 入口（window.__openpaOnBridgeMessage 挂到这里）。 */
+  /**
+   * Kotlin → TS 入口（window.__openpaOnBridgeMessage 挂到这里）。
+   * 防护口径（backlog B2，与 Kotlin 壳 BridgeDispatcher 对齐）：JSON 解析失败、非对象、
+   * v≠1、未知 kind、res/evt 字段畸形一律静默丢弃，绝不抛穿；合法消息行为不变。
+   */
   handleMessage(json: string): void {
-    let msg: BridgeMessage;
+    let raw: unknown;
     try {
-      msg = JSON.parse(json) as BridgeMessage;
+      raw = JSON.parse(json);
     } catch {
       return;
     }
-    if (msg.kind === 'res') {
-      const p = this.pending.get(msg.id);
-      if (!p) return;
-      this.pending.delete(msg.id);
+    if (!isRecord(raw)) return;
+    if (raw.v !== BRIDGE_PROTOCOL_VERSION) return;
+    if (raw.kind === 'res') {
+      this.handleResponse(raw);
+    } else if (raw.kind === 'evt') {
+      this.handleEvent(raw);
+    }
+  }
+
+  /** res：id 必须为字符串；ok 必须为布尔；ok:false 的 error 必须带字符串 code / message。 */
+  private handleResponse(msg: Record<string, unknown>): void {
+    const id = msg.id;
+    if (typeof id !== 'string') return;
+    const p = this.pending.get(id);
+    if (!p) return;
+
+    const ok = msg.ok;
+    if (typeof ok !== 'boolean') return;
+
+    if (ok) {
+      this.pending.delete(id);
       this.scheduler.clear(p.timer);
-      if (msg.ok) {
-        p.resolve(msg.result);
-      } else {
-        p.reject(new AdapterError(msg.error.code, msg.error.message, msg.error.retryable));
-      }
-    } else if (msg.kind === 'evt') {
-      for (const l of [...this.eventListeners]) {
-        try {
-          l(msg.event, msg.payload);
-        } catch {
-          // 订阅者异常隔离。
-        }
+      p.resolve(msg.result);
+      return;
+    }
+
+    const error = msg.error;
+    if (!isRecord(error)) return;
+    if (typeof error.code !== 'string' || typeof error.message !== 'string') return;
+
+    this.pending.delete(id);
+    this.scheduler.clear(p.timer);
+    const retryable = typeof error.retryable === 'boolean' ? error.retryable : undefined;
+    p.reject(new AdapterError(error.code, error.message, retryable));
+  }
+
+  /** evt：event 必须为字符串；订阅者异常隔离保持不变。 */
+  private handleEvent(msg: Record<string, unknown>): void {
+    const event = msg.event;
+    if (typeof event !== 'string') return;
+    const payload = msg.payload;
+    for (const l of [...this.eventListeners]) {
+      try {
+        l(event, payload);
+      } catch {
+        // 订阅者异常隔离。
       }
     }
   }
@@ -107,9 +148,13 @@ export function createWindowBridgeClient(): BridgeClient | null {
   const w = globalThis as unknown as {
     window?: { OpenPABridge?: { postMessage?: (json: string) => void }; __openpaOnBridgeMessage?: (json: string) => void };
   };
-  const post = w.window?.OpenPABridge?.postMessage;
-  if (!w.window || typeof post !== 'function') return null;
-  const client = new BridgeClient((json) => post(json));
+  const bridge = w.window?.OpenPABridge;
+  const post = bridge?.postMessage;
+  if (!w.window || !bridge || typeof post !== 'function') return null;
+  // Android @JavascriptInterface 原生方法必须在注入对象上调用（接收者绑定）：
+  // 摘下方法脱绑调用 post(json) 会丢 this，真机报 "Java bridge method can't be
+  // invoked on a non-injected object"（M2 真机验收发现，Node 替身测不出）。
+  const client = new BridgeClient((json) => post.call(bridge, json));
   w.window.__openpaOnBridgeMessage = (json: string) => client.handleMessage(json);
   return client;
 }

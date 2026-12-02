@@ -1,13 +1,14 @@
 # openPA 待答问题清单（to_be_answered）
 
-> 版本 v0.4.0 ｜ 2026-12-02 ｜ 作者：Alice（汇总）→ Greyz 批示（总览表）→ lead 落盘
+> 版本 v0.5.0 ｜ 2026-12-02 ｜ 作者：Alice（汇总）→ Greyz 批示（总览表）→ lead 落盘
 >
 > **本文档角色**：全部开放项的单一索引。每项写清**描述、来源、作用范围、建议方向**，供灰子逐项拍板。
 > **维护约定**：某项拍板后，结论落进对应 ADR / 契约 / Progress.md（走版本动作），本清单该项标 ✅ 并记落点与日期，**不删除**（保留决策轨迹）；新开放项追加编号，不复用旧号。
-> **红线**：D 组实测 **2026-12-02 已完成**（灰子授权「随时可以测试」；oauth-live-tests 子 agent，凭据 / 登录红线全程未破），残留确认见 H1。开放问题 7/10 仍受 2026-12-01 22:08 批示约束（勿自行发 embedding 实测请求）；**Q7 灰子自行调研/实测**（2026-12-02 二次批示）；**F1 已决（2026-12-02）：一期暴力余弦、二期尝试 ObjectBox**。
+> **红线**：D 组实测 **2026-12-02 已完成**（灰子授权「随时可以测试」；oauth-live-tests 子 agent，凭据 / 登录红线全程未破），残留确认 **H1 已闭合**（2026-12-02 浏览器实测，[oauth-live-tests-browser.md](references/oauth-live-tests-browser.md)）。开放问题 7/10 仍受 2026-12-01 22:08 批示约束（勿自行发 embedding 实测请求）；**Q7 灰子自行调研/实测**（2026-12-02 二次批示）；**F1 已决（2026-12-02）：一期暴力余弦、二期尝试 ObjectBox**。
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| v0.5.0 | 2026-12-02 | **H1 闭合**：灰子指示 tabbit 浏览器实测完成 §6 两项（[oauth-live-tests-browser.md](references/oauth-live-tests-browser.md)）——O2a localhost 接受 / O2b scheme 拒绝（确切文案）/ O7 授权码 64 位小写 hex，均【实测】，**保守值全维持**；D 组 O2a/O2b/O7 详情同步回填；残留：测试 Key 待灰子 /keys 清理。**B2 关闭**（M2 D 包修复，bridge 27 用例绿）。oauth-live-tests.md 升 v0.1.1（§6 闭合注记） |
 | v0.4.0 | 2026-12-02 | 灰子第二轮总览批示落盘：**F1 一期暴力余弦、二期尝试 ObjectBox**（ADR-002 v1.2.1 注记 / Progress 决策 26）；**F4 Apache-2.0**（LICENSE 已添加）；B5–B7 自行排期；G 组 D-I1~D-I8 已决（除 D-I4 保留 M5 调试页分段、D-I3 一期可做 fact 半衰期调研外均入二期，Progress 决策 27 / 二期 backlog）。合并修复：灰子编辑器旧缓冲保存时回退了 v0.3.0 部分详情节（Q7/D 组状态、F/G/H 详情节），本版按 git diff 恢复并保留全部批示 |
 | v0.3.0 | 2026-12-02 | 三线调研/实测落盘汇总：Q7 灰子自行调研/实测（ObjectBox 调研完成：不生成 embedding，三事实仍须实测）；D 组四项实测完成（保守值维持，残留确认 → H1）；新增 F 组 ObjectBox 取舍（F1 待灰子看报告 / F2 spike 已决不做 / F3 条件动作包 / F4 LICENSE）、G 组 intersoulligence 借鉴 D-I1~D-I8、H1 灰子配合清单。报告：[objectbox.md](references/objectbox.md) / [oauth-live-tests.md](references/oauth-live-tests.md) / [intersoulligence-memory-persona.md](references/intersoulligence-memory-persona.md) |
 | v0.2.0 | 2026-12-02 | 灰子总览表批示落盘：R3/R5/R6 采纳建议方向（ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2）；B1–B4 开发侧自行排期；E1 数值落定（limit 最小值不限、预填 <10 元）；E2 每里程碑确认无误后 commit+push（M1 已 push）；D 组实测授权（进行中）；Q7 方向调整为 ObjectBox 调研先行。✅ 项记落点与日期，不删除 |
@@ -23,15 +24,15 @@
 | B 挂起调研 | Q7 | embedding 实测（模型 id / 参数名 / text_type） | 高（M3 前） | M3 真实向量接入 | 灰子自行调研/实测（2026-12-02 二次批示）；ObjectBox 调研完成：不生成 embedding，三事实仍须实测（[objectbox.md](references/objectbox.md) §8） |
 | B | Q10 | M3 向量收窄档位 | 中 | M3 排期预案 | 挂起，等灰子调研 |
 | C 工程 backlog | B1 | embed >20 抛 RangeError 非 AdapterError | 低 | 无 | ✅ 方向已决（2026-12-02）：开发侧自行排期 → Progress.md backlog |
-| C | B2 | BridgeClient 不校验畸形消息 | 低 | 无 | ✅ 方向已决（2026-12-02）：自行排期（建议 M2 壳联调前）→ Progress.md backlog |
+| C | B2 | BridgeClient 不校验畸形消息 | 低 | 无 | ✅ **已修复关闭**（2026-12-02 M2 D 包）：v=1/形状校验，畸形静默忽略不抛穿；bridge 17→27 用例绿 → [m2-b2-bridge-guard.md](references/m2-b2-bridge-guard.md) |
 | C | B3 | IndexedDbStorage 缓存 rejected Promise | 低 | 无 | ✅ 方向已决（2026-12-02）：自行排期 → Progress.md backlog |
 | C | B4 | FileStorage IO 异常未包装错误码 | 低 | 无 | ✅ 方向已决（2026-12-02）：自行排期 → Progress.md backlog |
 | C | B5 | 空 embed 行为两实现不一致 | 低 | 无 | ✅ 方向已决（2026-12-02）：开发侧自行排期 → Progress.md backlog |
 | C | B6 | identity 向量占 topK 槽 | 低 | 无（M3 前宜定） | ✅ 方向已决（2026-12-02）：自行排期（M3 真实向量接入前宜做）→ Progress.md backlog |
 | C | B7 | 三事件 payload 缺复算字段 | 中 | M3 验收 / 调试页 | ✅ 方向已决（2026-12-02）：自行排期，开发侧选 ①/②（倾向 ① 补 payload 字段）并走版本动作 → Progress.md backlog |
-| D 需实测 | O2a | 回调是否允许 http://localhost | 低 | M4 回环 URL | ✅ 实测完成（2026-12-02）：GET 层无服务端校验，localhost 允许属推断；**维持 127.0.0.1**；残留确认 → H1 |
-| D | O2b | 自定义 scheme 回调是否支持 | 低 | M4 方案选型 | ✅ 实测完成：推断被拒；**维持不采用**，M4 保留 LoopbackServer；残留确认 → H1 |
-| D | O7 | headless 授权码字符形态 | 低 | M3-B 粘贴框设计 | ✅ 实测完成：公开渠道无格式样例【未提及】；**维持任意字符串+trim**；需灰子真实授权记录 → H1 |
+| D 需实测 | O2a | 回调是否允许 http://localhost | 低 | M4 回环 URL | ✅ 实测完成 + **H1 浏览器实测闭合**（2026-12-02）：localhost **接受**【实测】；**维持 127.0.0.1**（理由收窄为 Android 解析歧义 + 无收益） |
+| D | O2b | 自定义 scheme 回调是否支持 | 低 | M4 方案选型 | ✅ 实测完成 + **H1 浏览器实测闭合**：scheme **拒绝**【实测，文案「授权请求无效」】；**维持不采用**，M4 保留 LoopbackServer（scheme 省服务路径实测排除） |
+| D | O7 | headless 授权码字符形态 | 低 | M3-B 粘贴框设计 | ✅ 实测完成 + **H1 真实授权闭合**（n=1）：**64 字符纯小写 hex**、无分组/分隔符/前缀、无复制按钮【实测】；**维持任意字符串+trim**，可加软校验提示（M3-B） |
 | D | O11 | Android 9+ 对 127.0.0.1 明文 HTTP 策略 | 中 | M4 回环落地 | ✅ 实测完成（权威明文）：API 28–36 需 NSC 显式放行 / 37+ 隐式放行；**浏览器回调不受 app NSC 约束**，硬前置降级为防御性配置；设备 spike 待 M4 |
 | E 实施期 | E1 | D-D 预填 expiration/limit 具体数值 | 中 | M3-B | ✅ 已决（2026-12-02）：limit 最小值不限、预填 <10 元；expiration=30-days / quota_period=total 按建议 → ADR-004 v1.3.0 / 契约 v0.2.2 |
 | E | E2 | 是否 push 到公开仓库 | 低 | 简历链接可见性 | ✅ 已决（2026-12-02）：每里程碑确认无误后 commit+push；M1 c752189 已 push → Progress.md 决策 24 |
@@ -47,7 +48,7 @@
 | G | D-I6 | 身份保护纪律显式化（M5-b） | 中 | ADR-003 / tools.ts PATCH | ✅ 已决（2026-12-02）：二期 → Progress 决策 27 / 二期 backlog |
 | G | D-I7 | 会话总结进 M3/M4 否（M3-e） | 低 | 契约 MINOR / 二期 | ✅ 已决（2026-12-02）：二期 → Progress 决策 27 / 二期 backlog |
 | G | D-I8 | 人格演化入二期 roadmap（P2-b） | 低 | 二期 ADR-003 | ✅ 已决（2026-12-02）：二期 roadmap → Progress 决策 27 / 二期 backlog |
-| H 灰子配合 | H1 | OAuth 残留确认（O2a/O2b 浏览器渲染 + O7 真实授权记录格式） | 低 | M3-B/M4 最终确认 | 待灰子执行（步骤见 [oauth-live-tests.md](references/oauth-live-tests.md) §6；不阻塞开工） |
+| H 灰子配合 | H1 | OAuth 残留确认（O2a/O2b 浏览器渲染 + O7 真实授权记录格式） | 低 | M3-B/M4 最终确认 | ✅ **已闭合**（2026-12-02 灰子指示 tabbit 浏览器实测）：两项实验完成，保守值全维持 → [oauth-live-tests-browser.md](references/oauth-live-tests-browser.md)；残留只有测试 Key 清理（灰子 /keys 自查） |
 
 ---
 
@@ -115,7 +116,7 @@
 - **来源**：test-model-bridge-device 子 agent 报告（问题 4）。
 - **作用范围**：`BridgeClient.ts`；M2/M3 Kotlin↔TS 联调阶段（畸形消息最可能出现在壳侧开发期）。
 - **建议方向**：入口校验 v/kind/必填字段，畸形消息忽略（可选发一条 warning 级事件或计数），不影响在途请求。
-- **状态**：✅ 方向已决（2026-12-02，自行排期）：开发侧自主排期，建议 M2 壳联调前做；工作项在 Progress.md backlog 跟踪。
+- **状态**：✅ **已修复关闭**（2026-12-02 M2 D 包 m2-b2-bridge-guard）：handleMessage 校验 v=1 / kind / res 形状（ok:false 必有字符串 code/message）/ evt event 字符串，畸形静默忽略不抛穿、不清在途 pending；bridge 用例 17→27 全绿。落点：[m2-b2-bridge-guard.md](references/m2-b2-bridge-guard.md) / Progress.md M2 记录。
 
 ### B3 IndexedDbStorage 首次 open 失败缓存 rejected Promise
 
@@ -159,7 +160,7 @@
 
 ---
 
-## D 组：需实测项（2026-12-02 实测完成，报告 [oauth-live-tests.md](references/oauth-live-tests.md) v0.1.0；四项均不放宽保守值、不阻塞开工；残留确认见 H1）
+## D 组：需实测项（2026-12-02 实测完成，报告 [oauth-live-tests.md](references/oauth-live-tests.md) v0.1.1；四项均不放宽保守值、不阻塞开工；**残留确认 H1 已闭合**：浏览器实测见 [oauth-live-tests-browser.md](references/oauth-live-tests-browser.md)，O2a/O2b/O7 推断升实测、保守值全维持）
 
 ### O2a 回调是否允许 http://localhost（非 127.0.0.1）
 
@@ -167,7 +168,7 @@
 - **来源**：tokendance-oauth.md §2.3【未提及】、§6.2 O2。
 - **作用范围**：M4 `LoopbackServer` 回调 URL 构造。保守实现已定：用 `127.0.0.1`。
 - **建议方向**：实测确认后可放宽；不实测也不阻塞（保守值可用）。
-- **状态**：✅ 实测完成（2026-12-02，报告 §2）：`/auth` 为纯客户端 SPA，6 变体 GET 均 200 同壳，**无服务端校验**；localhost 允许属【推断】（第三方明文规则），官方仍只明文 127.0.0.1。**不放宽，维持 127.0.0.1**（另有 Android localhost→::1 解析风险）。最终客户端确认 → H1。
+- **状态**：✅ 实测完成（2026-12-02，报告 §2）：`/auth` 为纯客户端 SPA，6 变体 GET 均 200 同壳，**无服务端校验**；localhost 允许属【推断】（第三方明文规则），官方仍只明文 127.0.0.1。**不放宽，维持 127.0.0.1**（另有 Android localhost→::1 解析风险）。**H1 浏览器实测闭合（2026-12-02）**：localhost 渲染进入确认页、返回地址原样显示【实测】，推断升实测；维持 127.0.0.1 的理由收窄为 ① Android localhost→::1 解析歧义 ② 对 openPA 无收益（「证据等级不足」已消除）。
 
 ### O2b 自定义 scheme 回调（如 openpa://oauth）是否支持
 
@@ -175,7 +176,7 @@
 - **来源**：tokendance-oauth.md §2.3【未提及】、§6.2 O2。
 - **作用范围**：M4 方案选型（回环服务 vs scheme 深链）；保守实现已定：不采用自定义 scheme。
 - **建议方向**：M4 开工前实测一次；支持则收窄 M4 工作量。
-- **状态**：✅ 实测完成（2026-12-02，报告 §3）：GET 层无差异；官方文档二分表述无自定义 scheme，第三方允许集合不含 → **推断被拒，维持不采用**。M4 不能用 scheme 深链省 LoopbackServer。拒绝文案确认 → H1。
+- **状态**：✅ 实测完成（2026-12-02，报告 §3）：GET 层无差异；官方文档二分表述无自定义 scheme，第三方允许集合不含 → **推断被拒，维持不采用**。M4 不能用 scheme 深链省 LoopbackServer。**H1 浏览器实测闭合（2026-12-02）**：scheme 变体加载即渲染错误页【实测】，确切文案「授权请求无效 / 请返回发起请求的应用，重新开始授权。」（与非回环 HTTP 对照逐字一致）；校验在前端 JS 的推断就此闭合，scheme 省服务路径实测排除。
 
 ### O7 headless 授权码的字符形态与长度
 
@@ -183,7 +184,7 @@
 - **来源**：tokendance-oauth.md §2.3【未提及】、§6.2 O7。
 - **作用范围**：M3-B 粘贴 UI。保守实现已定：任意字符串 + 去首尾空白。
 - **建议方向**：headless 档开工时实测一次（需真实授权流程）；确认后优化输入框。
-- **状态**：✅ 实测完成（2026-12-02，报告 §4）：官方文档/公开检索/前端资源检查均无授权码格式样例，仍属【未提及】。**维持「任意字符串 + 去首尾空白」，不自动去分隔符**。格式确认需灰子真实授权一次（最小权限步骤见报告 §6.2）→ H1。
+- **状态**：✅ 实测完成（2026-12-02，报告 §4）：官方文档/公开检索/前端资源检查均无授权码格式样例，仍属【未提及】。**维持「任意字符串 + 去首尾空白」，不自动去分隔符**。**H1 真实授权闭合（2026-12-02，n=1）**：授权码 **64 字符纯小写十六进制**、无分组/分隔符/前缀、无复制按钮、纯文本展示、10 分钟过期【实测】；表单预填（key_name/expiration/limit/quota_period）生效亦实测确认。M3-B 粘贴框维持 trim 兜底，可加 `/^[0-9a-f]{64}$/` **软校验提示**（不硬拦截）+ toLowerCase 归一；**无需**去分隔符逻辑。码值未入库（页内分析、遮蔽截图）。
 
 ### O11 Android 9+ 对 127.0.0.1 明文 HTTP 的默认策略
 
@@ -270,7 +271,7 @@
 - **来源**：[oauth-live-tests.md](references/oauth-live-tests.md) §6.1/§6.2（含逐步操作与 URL 模板）。
 - **作用范围**：M3-B 粘贴框体验优化、M4 回调 URL 最终确认；均不阻塞开工（保守值可用）。
 - **建议方向**：灰子方便时按报告步骤执行，回填格式特征/文案后 lead 落文档。
-- **状态**：待灰子执行。
+- **状态**：✅ **已闭合**（2026-12-02，灰子指示「使用 tabbit 对 oauth-live-tests.md 第六部分的两个问题进行实验」；实验窗口 16:15–16:26，报告 [oauth-live-tests-browser.md](references/oauth-live-tests-browser.md) v0.1.0）。结果：§6.1 四变体渲染实测（O2a localhost 接受 / O2b scheme 拒绝 + 确切文案 / 非回环 HTTP 对照拒绝）；§6.2 一次真实授权（最小权限 key_name=openPA-format-test、1-hour、总限额 0.01 元），O7 格式 64 位小写 hex【实测 n=1】。**保守值全维持**；凭据红线未破（码值页内分析、遮蔽截图、未入任何 agent 上下文/文件；verifier 用后即弃；未调交换端点）。落点：D 组 O2a/O2b/O7 详情回填 / oauth-live-tests.md v0.1.1 §6 闭合注记 / Progress.md 决策 28。**残留（低风险）**：① 测试 Key 是否「授权即建」未证实，灰子到 <https://tokendance.space/keys> 自查，如有 `openPA-format-test` 手动删除；② `[::1]`/HTTPS 变体未单测；③ 格式样本 n=1（软校验不硬拦截即为此留余地）。
 
 ## 已决项归档（本清单不重复跟踪，落点见对应文档）
 

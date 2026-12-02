@@ -3,3 +3,10 @@ dist/
 *.tsbuildinfo
 .openpa/
 coverage/
+
+# Android shell (M2, apps/android)
+apps/android/.gradle/
+apps/android/**/build/
+apps/android/local.properties
+apps/android/app/src/main/assets/openpa-webview.js
+apps/android/.kotlin/
