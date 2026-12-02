@@ -1,13 +1,14 @@
 # openPA 待答问题清单（to_be_answered）
 
-> 版本 v0.3.0 ｜ 2026-12-02 ｜ 作者：Alice（汇总）→ Greyz 批示（总览表）→ lead 落盘
+> 版本 v0.4.0 ｜ 2026-12-02 ｜ 作者：Alice（汇总）→ Greyz 批示（总览表）→ lead 落盘
 >
 > **本文档角色**：全部开放项的单一索引。每项写清**描述、来源、作用范围、建议方向**，供灰子逐项拍板。
 > **维护约定**：某项拍板后，结论落进对应 ADR / 契约 / Progress.md（走版本动作），本清单该项标 ✅ 并记落点与日期，**不删除**（保留决策轨迹）；新开放项追加编号，不复用旧号。
-> **红线**：D 组实测 **2026-12-02 已完成**（灰子授权「随时可以测试」；oauth-live-tests 子 agent，凭据 / 登录红线全程未破），残留确认见 H1。开放问题 7/10 仍受 2026-12-01 22:08 批示约束（勿自行发 embedding 实测请求）；**Q7 灰子自行调研/实测**（2026-12-02 二次批示）；ObjectBox 主线取舍待灰子看报告（F1）。
+> **红线**：D 组实测 **2026-12-02 已完成**（灰子授权「随时可以测试」；oauth-live-tests 子 agent，凭据 / 登录红线全程未破），残留确认见 H1。开放问题 7/10 仍受 2026-12-01 22:08 批示约束（勿自行发 embedding 实测请求）；**Q7 灰子自行调研/实测**（2026-12-02 二次批示）；**F1 已决（2026-12-02）：一期暴力余弦、二期尝试 ObjectBox**。
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
+| v0.4.0 | 2026-12-02 | 灰子第二轮总览批示落盘：**F1 一期暴力余弦、二期尝试 ObjectBox**（ADR-002 v1.2.1 注记 / Progress 决策 26）；**F4 Apache-2.0**（LICENSE 已添加）；B5–B7 自行排期；G 组 D-I1~D-I8 已决（除 D-I4 保留 M5 调试页分段、D-I3 一期可做 fact 半衰期调研外均入二期，Progress 决策 27 / 二期 backlog）。合并修复：灰子编辑器旧缓冲保存时回退了 v0.3.0 部分详情节（Q7/D 组状态、F/G/H 详情节），本版按 git diff 恢复并保留全部批示 |
 | v0.3.0 | 2026-12-02 | 三线调研/实测落盘汇总：Q7 灰子自行调研/实测（ObjectBox 调研完成：不生成 embedding，三事实仍须实测）；D 组四项实测完成（保守值维持，残留确认 → H1）；新增 F 组 ObjectBox 取舍（F1 待灰子看报告 / F2 spike 已决不做 / F3 条件动作包 / F4 LICENSE）、G 组 intersoulligence 借鉴 D-I1~D-I8、H1 灰子配合清单。报告：[objectbox.md](references/objectbox.md) / [oauth-live-tests.md](references/oauth-live-tests.md) / [intersoulligence-memory-persona.md](references/intersoulligence-memory-persona.md) |
 | v0.2.0 | 2026-12-02 | 灰子总览表批示落盘：R3/R5/R6 采纳建议方向（ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2）；B1–B4 开发侧自行排期；E1 数值落定（limit 最小值不限、预填 <10 元）；E2 每里程碑确认无误后 commit+push（M1 已 push）；D 组实测授权（进行中）；Q7 方向调整为 ObjectBox 调研先行。✅ 项记落点与日期，不删除 |
 | v0.1.0 | 2026-12-02 | 初版：汇总 R3/R5/R6、开放问题 7/10、低风险 backlog 7 项（B1–B7）、OAuth 实测 4 项（O2a/O2b/O7/O11）、实施期决策 2 项（E1/E2），共 18 项 |
@@ -25,27 +26,27 @@
 | C | B2 | BridgeClient 不校验畸形消息 | 低 | 无 | ✅ 方向已决（2026-12-02）：自行排期（建议 M2 壳联调前）→ Progress.md backlog |
 | C | B3 | IndexedDbStorage 缓存 rejected Promise | 低 | 无 | ✅ 方向已决（2026-12-02）：自行排期 → Progress.md backlog |
 | C | B4 | FileStorage IO 异常未包装错误码 | 低 | 无 | ✅ 方向已决（2026-12-02）：自行排期 → Progress.md backlog |
-| C | B5 | 空 embed 行为两实现不一致 | 低 | 无 | 待排期 |
-| C | B6 | identity 向量占 topK 槽 | 低 | 无（M3 前宜定） | 待排期 |
-| C | B7 | 三事件 payload 缺复算字段 | 中 | M3 验收 / 调试页 | 待拍板（契约动作） |
+| C | B5 | 空 embed 行为两实现不一致 | 低 | 无 | ✅ 方向已决（2026-12-02）：开发侧自行排期 → Progress.md backlog |
+| C | B6 | identity 向量占 topK 槽 | 低 | 无（M3 前宜定） | ✅ 方向已决（2026-12-02）：自行排期（M3 真实向量接入前宜做）→ Progress.md backlog |
+| C | B7 | 三事件 payload 缺复算字段 | 中 | M3 验收 / 调试页 | ✅ 方向已决（2026-12-02）：自行排期，开发侧选 ①/②（倾向 ① 补 payload 字段）并走版本动作 → Progress.md backlog |
 | D 需实测 | O2a | 回调是否允许 http://localhost | 低 | M4 回环 URL | ✅ 实测完成（2026-12-02）：GET 层无服务端校验，localhost 允许属推断；**维持 127.0.0.1**；残留确认 → H1 |
 | D | O2b | 自定义 scheme 回调是否支持 | 低 | M4 方案选型 | ✅ 实测完成：推断被拒；**维持不采用**，M4 保留 LoopbackServer；残留确认 → H1 |
 | D | O7 | headless 授权码字符形态 | 低 | M3-B 粘贴框设计 | ✅ 实测完成：公开渠道无格式样例【未提及】；**维持任意字符串+trim**；需灰子真实授权记录 → H1 |
 | D | O11 | Android 9+ 对 127.0.0.1 明文 HTTP 策略 | 中 | M4 回环落地 | ✅ 实测完成（权威明文）：API 28–36 需 NSC 显式放行 / 37+ 隐式放行；**浏览器回调不受 app NSC 约束**，硬前置降级为防御性配置；设备 spike 待 M4 |
 | E 实施期 | E1 | D-D 预填 expiration/limit 具体数值 | 中 | M3-B | ✅ 已决（2026-12-02）：limit 最小值不限、预填 <10 元；expiration=30-days / quota_period=total 按建议 → ADR-004 v1.3.0 / 契约 v0.2.2 |
 | E | E2 | 是否 push 到公开仓库 | 低 | 简历链接可见性 | ✅ 已决（2026-12-02）：每里程碑确认无误后 commit+push；M1 c752189 已 push → Progress.md 决策 24 |
-| F ObjectBox | F1 | ObjectBox 是否进 M3 主线（报告 O1） | 高（M3 前） | M3 向量方案 / 契约 v0.3.0 | 待灰子看报告后拍板（调研建议：不进，维持纯 TS 暴力余弦） |
+| F ObjectBox | F1 | ObjectBox 是否进 M3 主线（报告 O1） | 高（M3 前） | M3 向量方案 / 契约 v0.3.0 | ✅ 已决（2026-12-02 灰子：**一期采用暴力余弦，二期尝试 ObjectBox**）→ ADR-002 v1.2.1 注记 / Progress 决策 26（决策 19 同步）；契约零动作 |
 | F | F2 | 是否做 2–4h 独立 spike（报告 O8） | 低 | 无 | ✅ 已决（2026-12-02 灰子：**不做**） |
-| F | F3 | 若引入的连带动作包（报告 O2–O7/O9） | 中 | 仅 F1=引入时激活 | 待 F1；版本 5.4.2 / Kotlin+Bridge / 契约 v0.3.0+ADR / 测试门例外 / 近似召回差异 / 不迁 Storage / 顺延向量 |
-| F | F4 | openPA LICENSE 选型 + 第三方 NOTICE（报告 O10 牵出） | 中 | 开源叙事 / 简历链接 | 待拍板（公开仓库尚无 LICENSE，独立于 ObjectBox 取舍） |
-| G 借鉴采纳 | D-I1 | 注入置信度三档标注（M3-a） | 高 | M3 / 契约 §8 MINOR | 待拍板（报告建议纳入 M3） |
-| G | D-I2 | 物理遗忘是否进一期（M3-d） | 中 | M3/二期 / 契约 §1 形状 | 待拍板（建议 M3 候选或二期） |
-| G | D-I3 | 稳定性维度引入方式（M3-c） | 中 | 打分公式 MAJOR / halfLifeHours 零动作 | 待拍板（建议先调 fact 半衰期） |
-| G | D-I4 | PersonaConfig 结构化演进（M5-d） | 低 | 契约 §7 MAJOR | 待拍板（建议 M5 只做调试页分段，结构化二期） |
-| G | D-I5 | 语态分离写入约定（M3-b） | 中 | 契约 §8 注记 / 渲染 | 待拍板（建议渲染层增强优先） |
-| G | D-I6 | 身份保护纪律显式化（M5-b） | 中 | ADR-003 / tools.ts PATCH | 待拍板（建议纳入 M5） |
-| G | D-I7 | 会话总结进 M3/M4 否（M3-e） | 低 | 契约 MINOR / 二期 | 待拍板（建议候选或归二期） |
-| G | D-I8 | 人格演化入二期 roadmap（P2-b） | 低 | 二期 ADR-003 | 待拍板（建议记入 roadmap） |
+| F | F3 | 若引入的连带动作包（报告 O2–O7/O9） | 中 | 仅 F1=引入时激活 | 二期参考（F1 已决：一期不激活；二期引入 ObjectBox 时按本包执行：版本 5.4.2 / Kotlin+Bridge / 契约 v0.3.0+ADR / 测试门例外 / 近似召回差异 / 不迁 Storage） |
+| F | F4 | openPA LICENSE 选型 + 第三方 NOTICE（报告 O10 牵出） | 中 | 开源叙事 / 简历链接 | ✅ 已决（2026-12-02 灰子：**Apache-2.0**）→ LICENSE 已添加（仓库根，Copyright 2026 GreyzAchilles）；NOTICE 留二期引入 ObjectBox 时 |
+| G 借鉴采纳 | D-I1 | 注入置信度三档标注（M3-a） | 高 | M3 / 契约 §8 MINOR | ✅ 已决（2026-12-02）：二期 → Progress 决策 27 / 二期 backlog |
+| G | D-I2 | 物理遗忘是否进一期（M3-d） | 中 | M3/二期 / 契约 §1 形状 | ✅ 已决（2026-12-02）：二期 → Progress 决策 27 / 二期 backlog |
+| G | D-I3 | 稳定性维度引入方式（M3-c） | 中 | 打分公式 MAJOR / halfLifeHours 零动作 | ✅ 已决（2026-12-02）：二期；**一期可做 fact 半衰期调研**（零契约动作）→ Progress 决策 27 |
+| G | D-I4 | PersonaConfig 结构化演进（M5-d） | 低 | 契约 §7 MAJOR | ✅ 已决（2026-12-02）：**M5 保留调试页分段展示**（M5-c，无契约变化）；结构化二期 → Progress 决策 27 |
+| G | D-I5 | 语态分离写入约定（M3-b） | 中 | 契约 §8 注记 / 渲染 | ✅ 已决（2026-12-02）：二期 → Progress 决策 27 / 二期 backlog |
+| G | D-I6 | 身份保护纪律显式化（M5-b） | 中 | ADR-003 / tools.ts PATCH | ✅ 已决（2026-12-02）：二期 → Progress 决策 27 / 二期 backlog |
+| G | D-I7 | 会话总结进 M3/M4 否（M3-e） | 低 | 契约 MINOR / 二期 | ✅ 已决（2026-12-02）：二期 → Progress 决策 27 / 二期 backlog |
+| G | D-I8 | 人格演化入二期 roadmap（P2-b） | 低 | 二期 ADR-003 | ✅ 已决（2026-12-02）：二期 roadmap → Progress 决策 27 / 二期 backlog |
 | H 灰子配合 | H1 | OAuth 残留确认（O2a/O2b 浏览器渲染 + O7 真实授权记录格式） | 低 | M3-B/M4 最终确认 | 待灰子执行（步骤见 [oauth-live-tests.md](references/oauth-live-tests.md) §6；不阻塞开工） |
 
 ---
@@ -86,7 +87,7 @@
 - **来源**：M1 契约 §11 开放问题 7（2026-12-01 架构讨论提出）；ADR-002 v1.1.0 注明挂起；灰子 2026-12-01 22:08 批示「留待其调研」。
 - **作用范围**：`TokenDanceModel.embed`（Node 直连路径）；M3 真实向量检索接入。**实现已留开关**：构造参数 `embeddingDimensionsParam`（缺省 `'dimensions'`），实测后一键切换，不改接口面。FakeEmbedder 与全部契约测试不受影响（离线确定性）。
 - **建议方向**：灰子调研/实测后拍板；若模型 id 不可用，需另选 embedding 模型并更新「模型+维度绑定标记」（ADR-002 决策 8 的字符串比较语义保证切换触发索引全量重建）。
-- **状态**：ObjectBox 调研已完成（[objectbox.md](references/objectbox.md) v0.1.0）：**ObjectBox 不生成 embedding，三事实仍全部需要实测**（§8）；主线取舍另立 F1。**灰子 2026-12-02 二次批示：Q7 由灰子自行调研/实测**（维持原批示）；M3 真实接入前必须有结论。仍勿自行发实测请求。
+- **状态**：ObjectBox 调研已完成（[objectbox.md](references/objectbox.md) v0.1.0）：**ObjectBox 不生成 embedding，三事实仍全部需要实测**（§8）；主线取舍另立 F1（✅ 已决：一期暴力余弦、二期 ObjectBox）。**灰子 2026-12-02 二次批示：Q7 由灰子自行调研/实测**（维持原批示）；M3 真实接入前必须有结论。仍勿自行发实测请求。
 
 ### Q10 M3 向量收窄档位（契约开放问题 10）
 
@@ -138,7 +139,7 @@
 - **来源**：test-model-bridge-device 子 agent 报告（问题 5）。
 - **作用范围**：两个适配器的一致性；M3 Bridge 路径（空批白发一次 Bridge 往返）。
 - **建议方向**：统一为空输入短路返回 `[]`；可在契约 §2 补一句注释。
-- **状态**：待排期（未获批示，维持原状态）。
+- **状态**：✅ 方向已决（2026-12-02 灰子批示「自行排期」）：开发侧自主排期（统一空输入短路返回 `[]`）；工作项在 Progress.md backlog 跟踪。
 
 ### B6 向量 top-k 含 identity 向量占槽
 
@@ -146,7 +147,7 @@
 - **来源**：test-acceptance 子 agent 报告（问题 3）。
 - **作用范围**：`injector.ts` 检索质量（identity 条数多时挤占语义召回）；契约 §8 语义澄清（注释级）。
 - **建议方向**：search 传 `filter.ids` 限定 fact/episode（或索引侧排除 identity），并在 §8 注明「identity 不参与向量检索」。
-- **状态**：待排期（M3 真实向量接入前宜定，影响召回质量）。
+- **状态**：✅ 方向已决（2026-12-02，自行排期）：开发侧自主排期，M3 真实向量接入前宜做（影响召回质量）；工作项在 Progress.md backlog 跟踪。
 
 ### B7 「仅凭三事件复现取舍」payload 字段不足
 
@@ -154,7 +155,7 @@
 - **来源**：test-acceptance 子 agent 报告（问题 4）；契约 §4/§8 的既有张力。
 - **作用范围**：契约 §4 事件 payload 形状（**补字段 = MINOR + 事件词表版本动作**）；M3 验收口径；app 内调试页（只订阅事件流，禁反读内核——若坚持「仅凭事件」则调试页也需要这些字段）。
 - **建议方向**：M3 前二选一：① `memory.scored`（或 candidates）payload 补 `updatedAt` / `contentChars`；② 契约措辞改为「事件 + 存储元数据可复现」。倾向 ①（调试页自洽）。
-- **状态**：待拍板（涉及契约动作，优先级中）。
+- **状态**：✅ 方向已决（2026-12-02 灰子批示「自行排期」）：开发侧自主排期，并在 ①/② 间选型（报告倾向 ①：payload 补 `updatedAt`/`contentChars`，MINOR + 事件词表版本动作；② 措辞改「事件 + 存储元数据可复现」为 PATCH）；排期落地时走对应版本动作。工作项在 Progress.md backlog 跟踪。
 
 ---
 
@@ -222,7 +223,7 @@
 - **来源**：objectbox.md §1/§4/§5/§7（19 公开来源 + 本地源码/契约核对，零实测声明诚实）。
 - **作用范围**：M3 向量方案；若引入 → 契约 MINOR v0.3.0（§6 vector.*、§1.5/§8 改写）+ ADR-001 v1.2.0 / ADR-002 v1.3.0 + Progress 决策 19 同步。
 - **建议方向**：不进 M3 主线（调研 A 方案）。
-- **状态**：待灰子看报告后拍板（2026-12-02 灰子：「等我看一下调研报告再给你意见」）。
+- **状态**：✅ 已决（2026-12-02 灰子批示「一期采用暴力余弦，二期尝试objectBox」）：**一期维持纯 TS 暴力余弦**（契约与 187 用例零动作）；**二期尝试 ObjectBox**（届时按 F3 动作包评估，Kotlin+Bridge 路线）。落点：ADR-002 v1.2.1 注记 / Progress 决策 26（决策 19 同步）。
 
 ### F2 独立 spike（报告 O8）
 
@@ -233,33 +234,33 @@
 
 ### F3 若引入的连带动作包（报告 O2–O7/O9）
 
-- **描述**：仅 F1=引入时激活——版本选 **5.4.2**（非 6.0-rc，后者要 compileSdk 36）；位置 **Kotlin+Bridge**（唯一可行）；接受契约 v0.3.0 + ADR-001/002 修订；接受**原生实现不进 TS 契约门**（ADR-001 决策 6 例外条款）；接受近似召回跨平台差异；**StorageAdapter 不迁 ObjectBox**（queryMemory 过桥量级不可行）；M3 向量验收顺延（Q10 预案），不砍两个招牌。
+- **描述**：仅引入 ObjectBox 时激活——版本选 **5.4.2**（非 6.0-rc，后者要 compileSdk 36）；位置 **Kotlin+Bridge**（唯一可行）；接受契约 v0.3.0 + ADR-001/002 修订；接受**原生实现不进 TS 契约门**（ADR-001 决策 6 例外条款）；接受近似召回跨平台差异；**StorageAdapter 不迁 ObjectBox**（queryMemory 过桥量级不可行）；向量验收顺延预案，不砍两个招牌。
 - **来源**：objectbox.md §4.2/§4.3/§9。
 - **作用范围**：契约/ADR/测试/排期。
-- **状态**：待 F1 结论，不单独拍板。
+- **状态**：二期参考（F1 已决：一期不激活；二期启动 ObjectBox 评估时按本包执行，版本与限制届时复核）。
 
 ### F4 openPA LICENSE 选型 + 第三方 NOTICE（报告 O10 牵出）
 
-- **描述**：调研核实 openPA 公开仓库**尚无 LICENSE 文件**（决策 10「第一天开源、简历放链接」已定，许可证未选）。若引入 ObjectBox 需 NOTICE 说明（核心 native 库闭源免费 + 绑定 Apache-2.0 + Generator AGPL）；**即便不引入，开源仓库也应有 LICENSE**。
+- **描述**：调研核实 openPA 公开仓库**尚无 LICENSE 文件**（决策 10「第一天开源、简历放链接」已定，许可证未选）。若引入 ObjectBox 需 NOTICE 说明（核心 native 库闭源免费 + 绑定 Apache-2.0 + Generator AGPL）；即便不引入，开源仓库也应有 LICENSE。
 - **来源**：objectbox.md §3.7（本地事实）。
 - **作用范围**：仓库根 LICENSE / NOTICE / README；开源叙事。
-- **建议方向**：独立于 ObjectBox 取舍尽早定（MIT / Apache-2.0 等，灰子定）。
-- **状态**：待拍板。
+- **状态**：✅ 已决（2026-12-02 灰子批示「Apache2.0」）：**LICENSE 已添加**（仓库根，Apache-2.0 官方全文，附录版权行 Copyright 2026 GreyzAchilles）；一期无第三方运行时组件，**NOTICE 留二期引入 ObjectBox 时**。落点：LICENSE / Progress 决策 26。
 
 ## G 组：intersoulligence 记忆&人格借鉴（2026-12-02 调研落盘 [intersoulligence-memory-persona.md](references/intersoulligence-memory-persona.md) v0.1.0）
 
-> 每项完整描述/来源/作用范围/建议方向见报告 §5（D-I1~D-I8）；下表为索引摘要。原则：只借「补 openPA 短板」设计，**不推翻冻结招牌**（三项打分/双预算/单字符串 systemPrompt/仅 memory.write）；openPA 已领先处（零依赖校验器/显式 EngineBinding+对照实验/三事件可复现/纯 TS 内核/嵌入队列+D1 降级）不反向采纳。
+> 每项完整描述/来源/作用范围/建议方向见报告 §5（D-I1~D-I8）。原则：只借「补 openPA 短板」设计，**不推翻冻结招牌**（三项打分/双预算/单字符串 systemPrompt/仅 memory.write）；openPA 已领先处（零依赖校验器/显式 EngineBinding+对照实验/三事件可复现/纯 TS 内核/嵌入队列+D1 降级）不反向采纳。
+> **2026-12-02 灰子批示：除 D-I4（M5 保留调试页分段）与 D-I3（一期可做 fact 半衰期调研）外，全部入二期**。落点：Progress 决策 27 / 二期 backlog（任务 10）。
 
-| # | 待决项 | 作用范围 | 建议方向（报告口径） | 状态 |
+| # | 待决项 | 作用范围 | 灰子结论（2026-12-02） | 状态 |
 |---|---|---|---|---|
-| D-I1 | 注入置信度三档标注（cite/cautious/associate-only，M3-a） | 契约 §8 + ADR-002（MINOR；仅改渲染可降 PATCH） | 纳入 M3，强化招牌一「可解释注入」 | 待拍板 |
-| D-I2 | 物理遗忘是否进一期（M3-d） | ADR-002 新决策 + 契约 §1 形状（MINOR/MAJOR） | M3 候选或二期 | 待拍板 |
-| D-I3 | 稳定性维度引入方式（M3-c） | 冻结打分公式（MAJOR）或 halfLifeHours（零动作） | 先低代价：fact 半衰期远长于 episode | 待拍板 |
-| D-I4 | PersonaConfig 结构化演进（M5-d） | 契约 §7 schemaVersion（MAJOR） | M5 只做调试页分段展示；结构化二期 | 待拍板 |
-| D-I5 | 语态分离写入约定（M3-b） | 契约 §8 注记（PATCH）+ 渲染增强（零动作） | 渲染层优先，写入语态软约定 | 待拍板 |
-| D-I6 | 身份保护纪律显式化（M5-b） | ADR-003 澄清 + tools.ts identity 守卫（PATCH） | 纳入 M5 | 待拍板 |
-| D-I7 | 会话总结进 M3/M4 否（M3-e） | 契约 MINOR；与「一期仅 memory.write」有张力 | M3/M4 候选或归二期 | 待拍板 |
-| D-I8 | 人格演化入二期 roadmap（P2-b） | 二期 ADR-003 | 记入 roadmap，一期不做 | 待拍板 |
+| D-I1 | 注入置信度三档标注（cite/cautious/associate-only，M3-a） | 契约 §8 + ADR-002（MINOR；仅改渲染可降 PATCH） | 二期 | ✅ 已决 |
+| D-I2 | 物理遗忘是否进一期（M3-d） | ADR-002 新决策 + 契约 §1 形状（MINOR/MAJOR） | 二期 | ✅ 已决 |
+| D-I3 | 稳定性维度引入方式（M3-c） | 冻结打分公式（MAJOR）或 halfLifeHours（零动作） | 二期；**一期可做 fact 半衰期调研**（零契约动作） | ✅ 已决 |
+| D-I4 | PersonaConfig 结构化演进（M5-d） | 契约 §7 schemaVersion（MAJOR） | **M5 保留调试页分段展示**（M5-c，无契约变化）；结构化二期 | ✅ 已决 |
+| D-I5 | 语态分离写入约定（M3-b） | 契约 §8 注记（PATCH）+ 渲染增强（零动作） | 二期 | ✅ 已决 |
+| D-I6 | 身份保护纪律显式化（M5-b） | ADR-003 澄清 + tools.ts identity 守卫（PATCH） | 二期 | ✅ 已决 |
+| D-I7 | 会话总结进 M3/M4 否（M3-e） | 契约 MINOR；与「一期仅 memory.write」有张力 | 二期 | ✅ 已决 |
+| D-I8 | 人格演化入二期 roadmap（P2-b） | 二期 ADR-003 | 二期 roadmap | ✅ 已决 |
 
 ## H 组：需灰子配合（实测残留确认）
 
