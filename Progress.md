@@ -1,11 +1,12 @@
 # openPA Progress
 
-> 版本 v0.8.0 ｜ 最后更新 2026-12-02 15:30
+> 版本 v0.9.0 ｜ 最后更新 2026-12-02 15:40
 >
 > **本文档角色**：开发 agent 的接手文档。每个新 session 先读本文件了解当前进度，并从「当前开发任务」一节获取任务。[plan.md](plan.md) 是灰子观察进度与调整方向的入口，方向性变更以 plan.md 为准；本文件负责把它翻译成可执行任务并记录执行状态。开发 agent 完成工作后必须回写本文件（进度日志 + 待办 + 当前任务）。
 
 | 版本 | 日期 | 作者 | 变更内容 |
 |------|------|------|---------|
+| v0.9.0 | 2026-12-02 | Greyz & Alice | 三线调研/实测完成落盘（objectbox.md 403 行 / oauth-live-tests.md 287 行 / intersoulligence-memory-persona.md 329 行，均 v4.1-flash-1017，lead 审阅合格）。灰子批示：**spike 不做**、**Q7 灰子自行调研/实测**、**ObjectBox 主线待灰子看报告后给意见**（调研建议不进 M3）。OAuth D 组四项实测完成：保守值维持（O11 权威结论：浏览器回调不受 app NSC 约束，M4 硬前置降级为防御性配置）。to_be_answered **v0.3.0**（新增 F ObjectBox 取舍 / G 借鉴 D-I1~8 / H1 配合清单）；本文件回写。commit+push（E2 节奏） |
 | v0.8.0 | 2026-12-02 | Greyz & Alice | 灰子开放项清单批示落盘：R3/R5/R6 采纳建议（ADR-004 **v1.3.0** 决策 12–14 / 契约 **v0.2.2**，形状零变化）、E1 数值落定（limit 最小值不限、预填 <10 元）、E2 每里程碑确认无误后 commit+push（**M1 c752189 已 push**）、D 组实测授权（随时可以测试）、B1–B4 自行排期、Q7 方向调整为 ObjectBox 调研先行。三 v4.1-flash-1017 子 agent 派出（ObjectBox 可用性 / OAuth D 组实测 / intersoulligence 记忆&人格设计）；文档更新与 push 由 lead 执行 |
 | v0.7.1 | 2026-12-02 | Greyz & Alice | 灰子指示：开放项汇总为 [docs/to_be_answered.md](docs/to_be_answered.md)（v0.1.0，18 项，每项含描述/来源/作用范围/建议方向；拍板后标 ✅ 记落点不删除）。本文件待办区挂指针 |
 | v0.7.0 | 2026-12-02 | Greyz & Alice | 灰子批示：D-A~D-E 采用调研建议、D1 选 injector 降级方案、不实测、改动交子 agent、完成后 commit。两子 agent 执行：D1 修复（injector/queue 降级不抛穿，it.fails 转正 + 新增 11 用例，**13 文件 187 用例全绿**）；OAuth 决策落文档（契约 **v0.2.1** 形状零变化、ADR-002/004 升 **v1.2.0**、auth.ts 仅注释）。D2 经 D-E 文档对齐收敛。验证门五步复跑全绿；**灰子授权 commit 已执行（不 push）** |
@@ -19,7 +20,7 @@
 
 ## 当前阶段
 
-**M0 已完成；M1 验收达成、已 commit 并已 push（2026-12-02，灰子授权，`c752189` 在公开仓库）：契约 v0.2.2（形状零变化）、四份 ADR accepted（002 v1.2.0 / 004 v1.3.0）；D1 嵌入降级修复完成，13 测试文件 187 用例全绿；typecheck / test / build / bundle:webview / CLI 冒烟五门全绿。开放项清单首轮批示已落盘（R3/R5/R6/E1/E2，见 [to_be_answered.md](docs/to_be_answered.md) v0.2.0）。三线调研/实测进行中（ObjectBox 可用性 / OAuth D 组实测 / intersoulligence 记忆&人格设计）。下一步 M2（安卓第一屏）；M3 向量方案待 ObjectBox 调研结果**。整体计划见 [plan.md](plan.md)。
+**M0 已完成；M1 验收达成、已 commit 并已 push（2026-12-02，灰子授权，`c752189` 在公开仓库）：契约 v0.2.2（形状零变化）、四份 ADR accepted（002 v1.2.0 / 004 v1.3.0）；D1 嵌入降级修复完成，13 测试文件 187 用例全绿；typecheck / test / build / bundle:webview / CLI 冒烟五门全绿。开放项清单首轮批示已落盘（R3/R5/R6/E1/E2）。**三线调研/实测已完成落盘**（objectbox.md / oauth-live-tests.md / intersoulligence-memory-persona.md）：ObjectBox 调研建议不进 M3 主线，**待灰子看报告拍板（F1）**；spike 已决不做；Q7 灰子自行调研/实测；OAuth D 组实测完成、保守值维持。[to_be_answered.md](docs/to_be_answered.md) v0.3.0 新增 F/G/H 组。**下一步 M2（安卓第一屏）；M3 向量方案待 F1 拍板**。整体计划见 [plan.md](plan.md)。
 
 ## 当前开发任务（新 session 从这里接手）
 
@@ -32,18 +33,23 @@
    - [x] **源码修复（lead，5 处，均未 commit）**：① loop.ts 补 ModelAdapter type import（TS2304 挡 typecheck）；② injector 改为 start() 校验人格后构建（修「缺 memoryPolicy 的坏 JSON 构造期 TypeError」「缺省 injection 子字段人格 run() 崩」，兑现契约 §7 默认补齐与明确拒绝）；③ 工具轮重排为 push tool 消息 → checkpoint → afterTool（对齐本文件「工具后检查点」已定案语义；loop.test.ts 对应断言同步更新）；④⑤ CLI 管道输入生命周期：输入行串行化 + close 时 drain 在途 turn 再退出 + readline 关闭后 prompt 守卫（修管道冒烟吞回复 / ERR_USE_AFTER_CLOSE）。
    - [x] **验证全绿（2026-12-02 13:38）**：typecheck ✓ → test 176/176 ✓ → build ✓ → bundle:webview ✓（dist/openpa-webview.js 36.1kb）→ CLI 冒烟 ✓（echo 管道输入：两条回复 + /events 完整事件序列 + exit 0）。**M1 验收达成**。
    - [ ] 全部改动**未 commit**（规范：除非灰子明确要求不 commit/push）；**当前任务：请灰子过目 M1 验收并定提交**。
-5. **挂起（勿自行发 embedding 实测请求）**：开放问题 7 **方向调整（2026-12-02 灰子指示）**——先行调研 ObjectBox 向量数据库可用性（objectbox-research 子 agent 进行中），embedding API 三事实（模型 id / dimensions vs dimension / text_type）依据调研结果取舍；开放问题 10（M3 向量收窄档位）仍等灰子调研。实现侧已留好开关：TokenDanceModel 构造参数 `embeddingDimensionsParam`（缺省 'dimensions'）。
+5. **挂起（勿自行发 embedding 实测请求）**：开放问题 7——ObjectBox 调研已完成（[objectbox.md](docs/references/objectbox.md)）：**不生成 embedding，三事实（模型 id / dimensions vs dimension / text_type）仍全部需要实测**；**灰子 2026-12-02 二次批示：Q7 由灰子自行调研/实测**。开放问题 10（M3 向量收窄档位）仍等灰子调研。实现侧已留好开关：TokenDanceModel 构造参数 `embeddingDimensionsParam`（缺省 'dimensions'）。
 6. **M2 预备**：apps/android/ 仅 README 占位（壳职责与 Bridge 协议索引），Gradle 工程 M2 再建；webview bundle 入口 packages/adapters/src/webview/entry.ts 已写好（bootstrapOpenPA：Bridge 检测→组装→start→挂 window.openpa）。
 7. **已决与 backlog（2026-12-02）**：
    - ~~D1【高】嵌入路径抛穿 loop~~ **已修复（灰子 14:10 选降级方案，子 agent 执行）**：injector.select 的 query embed / vector.search 失败 → 可恢复码 notice、其它 error 事件，降级纯关键词检索 similarity=0；flush 失败批次重新入队不丢项、双写失败逐项兜底；syncIndex 单项失败按 stale 重排；loop.ts 未动。it.fails 转正 + 新增 11 用例。语义记入契约 v0.2.1 §8 与 ADR-002 v1.2.0。取舍两处（lead 认可）：无凭据轮 notice 为 2 条（嵌入 + 补全各一）；memory.embedded 只报双写成功项。
    - ~~D2【中】错误码口径差~~ **已收敛（D-E，文档对齐、实现不动）**：auth_required=未绑定；auth_invalid=Recovery-Action 明示 reauthorize；model_unauthorized=无该头的裸 401/403（传输层码保留）。ADR-004 v1.2.0 决策 10 措辞修订 + 契约 v0.2.1 §2 注。
    - ~~OAuth 契约缺口仍待拍板 3 项~~ **已决（2026-12-02 灰子批示「采纳建议方向」）**：R3 authUrl 由 Kotlin Custom Tabs 打开（返回值仅调试）；R5 codeChallenge 保留 + 标注仅调试（M4 前再评估删除）；R6 超时→bridge_timeout / 网络失败→model_unavailable retryable / 403→auth_invalid + verifier 保留至 10min TTL / 400→auth_invalid + message 带 HTTP 400 归因 + verifier 清除（不新增码）。落点：ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2 §6（注释级，形状零变化）。R1/R2/R4/R7 此前已随 D-A/D-B/D-E/D-D 定案。
    - **【低】backlog 7 项**：embed 批量 >20 抛 RangeError 而非 AdapterError（§0.4 口径）；BridgeClient.handleMessage 不校验 v=1、畸形消息可抛未捕获 TypeError；IndexedDbStorage 首次 open 失败缓存 rejected Promise 永久不可用；FileStorage.queryMemory IO 异常未包装 storage_* 错误码；TokenDanceModel.embed([]) 直接返回 [] 而 BridgeModel.embed([]) 发 net.embed（行为不一致）；向量 top-k 含 identity 向量占槽后才过滤（§8 未明确 identity 是否参与向量检索）；§4「仅凭 candidates/scored/selected 三事件复现」payload 缺 updatedAt / content 长度（现测试用存储元数据补，M3 前需明确：补 payload 字段或契约接受元数据复算）。**2026-12-02 灰子批示：B1–B4 开发侧自行排期**（B2 建议 M2 壳联调前做）；B5/B6 待排期、B7 待拍板。
-8. **三线调研/实测进行中（2026-12-02 15:26 派出，v4.1-flash-1017 子 agent，写域互斥，各只写自己的 reference 文档）**：
-   - objectbox-research：ObjectBox 向量数据库在 openPA 的可用性（能力事实 / 平台支持 / 许可证 / Bridge 接合 / 对 ADR-001/002 与契约的冲击 / M3 排期 / 备选对比）→ docs/references/objectbox.md。**M3 向量方案与 Q7 取舍以此为依据**。
-   - oauth-live-tests：D 组四项实测（O2a localhost 回调 / O2b 自定义 scheme / O7 headless 授权码形态 / O11 Android 明文回环策略），灰子已授权「随时可以测试」；凭据/登录红线不变 → docs/references/oauth-live-tests.md。
-   - intersoulligence-research：intersoulligence（`D:\GithubPlay\WorkSpace\intersoulligence`，只读）记忆&人格设计盘点 + openPA 可借鉴点（M3/M5 参考）→ docs/references/intersoulligence-memory-persona.md。
-   - 红线：不做 git 操作、不改契约/ADR/源码、不读 secrets；报告落盘后 lead 审阅并回写本文件。
+8. ~~三线调研/实测进行中~~ **已完成（2026-12-02 15:33–15:38，v4.1-flash-1017 子 agent，写域互斥，lead 审阅合格）**：
+   - [objectbox.md](docs/references/objectbox.md)（403 行，19 公开来源）：ObjectBox **无 JS/TS 运行时**，唯一路线 Kotlin+Bridge `vector.*`；增量 **10–18h ≈ M3 全预算**；不解决真正瓶颈（injector 每轮全量载入）；契约测试门须加例外。**推荐不进 M3 主线**（维持纯 TS 暴力余弦）；spike 为唯一性价比动作（灰子已决不做）；**Q7 三事实仍须实测**（ObjectBox 不生成 embedding）。
+   - [oauth-live-tests.md](docs/references/oauth-live-tests.md)（287 行，15 次 GET 无凭据）：O2a/O2b `/auth` 为纯客户端 SPA、GET 层无服务端校验，localhost 允许 / scheme 拒绝均属推断，**保守值维持**；O7 无格式样例，维持 trim，需灰子真实授权记录；O11 权威明文（API 28–36 需 NSC 显式放行 / 37+ 隐式放行）+ **浏览器回调不受 app NSC 约束**（M4 明文放行降级为防御性配置）。残留确认 → H1。
+   - [intersoulligence-memory-persona.md](docs/references/intersoulligence-memory-persona.md)（329 行）：记忆&人格设计盘点 + 5 个可借鉴点（置信度标注 / 物理遗忘 / 稳定性 / 语态分离 / 身份保护）+ M5「同一人格」哈希断言锚点；8 项待决 D-I1~D-I8；openPA 已领先处不反向采纳。
+9. **待灰子拍板 / 执行（2026-12-02 新增，索引见 to_be_answered v0.3.0）**：
+   - **F1 ObjectBox 是否进 M3 主线**：灰子看报告中；拍板后 lead 回写决策 19 / ADR-002 措辞（报告 O11）；若引入则激活 F3 条件动作包（契约 v0.3.0 + ADR-001/002 + 测试门例外 + 向量验收顺延）。
+   - **F4 LICENSE 选型**：公开仓库尚无 LICENSE（独立于 ObjectBox 取舍），待灰子定。
+   - **G 组 D-I1~D-I8**：intersoulligence 借鉴采纳待拍板（M3/M5 范围与契约动作）。
+   - **H1 OAuth 残留确认**：灰子配合清单（报告 §6：O2a/O2b 浏览器渲染 + O7 最小权限真实授权记录格式），不阻塞开工。
+   - **Q7**：灰子自行调研/实测（三事实），M3 开工（12-09）前需有结论。
 
 ### 实现侧已定的工程细节（源码 docstring 有载，接手勿重复决策）
 
@@ -82,6 +88,7 @@
 | 22 | 嵌入失败降级（D1） | query embed / flush / syncIndex 失败不抛穿：可恢复码 notice、其它 error；select 降级纯关键词 similarity=0；失败批次重排不丢数据；loop 流程不动。ADR-002 v1.2.0 / 契约 §8 | 有效（2026-12-02 灰子批示） |
 | 23 | OAuth 契约缺口落定（R3/R5/R6/E1） | authUrl 由 Kotlin Custom Tabs 打开（返回值仅调试）；codeChallenge 保留 + 仅调试标注（M4 前再评估删除）；exchange 超时→bridge_timeout / 网络失败→model_unavailable retryable / 403→auth_invalid + verifier 保留至 TTL / 400→message 带 HTTP 400 归因 + verifier 清除；预填 expiration=30-days、quota_period=total、limit 最小值不限且预填 <10 元。ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2 | 有效（2026-12-02 灰子批示） |
 | 24 | 开放项节奏与授权 | Q7 先调研 ObjectBox 可用性、embedding 取舍依据结果；D 组实测授权（随时可以测试）；B1–B4 开发侧自行排期；**E2：每里程碑确认无误后 commit+push**（M1 已 push）；调研/测试交 v4.1-flash-1017 子 agent，文档更新与 push 由 lead 执行 | 有效（2026-12-02 灰子批示） |
+| 25 | 调研后批示（spike / Q7 / D 组结论） | **ObjectBox 独立 spike 不做**；**Q7 由灰子自行调研/实测**（ObjectBox 不生成 embedding，三事实仍须实测）；ObjectBox 是否进 M3 主线**待灰子看报告拍板**（F1，调研建议不进）；D 组四项实测完成、**保守值均维持不放宽**（O2a 127.0.0.1 / O2b 不用 scheme / O7 任意字符串+trim / O11 NSC 防御性配置），残留确认走 H1 灰子配合清单 | 有效（2026-12-02 灰子批示 + 实测结论） |
 
 ### 载体决策（2026-12-01 全部落定）
 
@@ -158,7 +165,12 @@
 - 15:24 灰子指示：① 调研 ObjectBox 可用性，embedding API 取舍依据调研结果；② D 组随时可以测试；③ 先 push 一版；④ 其余批示落文档。另先行调研 intersoulligence 的记忆&人格设计（repo 指针自 homerepo）。调研/测试交 v4.1-flash-1017 子 agent，文档更新与 push 由 lead 执行。
 - 15:25 **git push 执行**（灰子授权）：`c752189` 推送公开仓库（73cee27..c752189）。
 - 15:26 三子 agent 并行派出（objectbox-research / oauth-live-tests / intersoulligence-research，写域互斥，各只写自己的 reference 文档；红线：不做 git、不改契约/ADR/源码、不读 secrets）。
-- 15:30 lead 文档落盘：ADR-004 **v1.3.0**（新增决策 12–14：R3 Kotlin Custom Tabs / R5 codeChallenge 仅调试 / R6 exchange 错误映射与 verifier 保留；D-D 数值落定 E1）；契约 **v0.2.2**（PATCH，§6 beginOAuth/exchange 注 + §11 Q7 状态注记，形状零变化、无新错误码）；to_be_answered.md **v0.2.0**（✅ 记落点不删除）；本文件 v0.8.0 回写。文档 commit + push（按 E2 节奏）。
+- 15:30 lead 文档落盘：ADR-004 **v1.3.0**（新增决策 12–14：R3 Kotlin Custom Tabs / R5 codeChallenge 仅调试 / R6 exchange 错误映射与 verifier 保留；D-D 数值落定 E1）；契约 **v0.2.2**（PATCH，§6 beginOAuth/exchange 注 + §11 Q7 状态注记，形状零变化、无新错误码）；to_be_answered.md **v0.2.0**（✅ 记落点不删除）；本文件 v0.8.0 回写。文档 commit + push（按 E2 节奏，`c818fb4`）。
+- 15:33 intersoulligence-research 回报：[intersoulligence-memory-persona.md](docs/references/intersoulligence-memory-persona.md)（329 行）。核心：两者互补——借记忆生命周期 / 置信度标注 / 语态分离 / 身份保护补 openPA 短板，不反向采纳（openPA 领先处：校验器 / EngineBinding / 三项打分 / 纯 TS 内核）；5 借鉴点 + M5 哈希断言锚点；8 项待决 D-I1~D-I8。lead 审阅合格（红线遵守，git 写域核实）。
+- 15:36 objectbox-research 回报：[objectbox.md](docs/references/objectbox.md)（403 行，19 公开来源）。推荐 **M3 维持纯 TS 暴力余弦、ObjectBox 不进关键路径**（无 JS/TS 运行时 → 唯一 Kotlin+Bridge；增量 10–18h ≈ M3 全预算；不解决全量载入瓶颈；契约测试门须例外）；最优动作 2–4h 独立 spike；**Q7 三事实仍须实测**（不生成 embedding）。lead 审阅合格。
+- 15:37 灰子批示（问答）：ObjectBox 主线「等我看一下调研报告再给你意见」；**spike 不做**；**Q7 灰子自行调研/实测**。
+- 15:38 oauth-live-tests 回报：[oauth-live-tests.md](docs/references/oauth-live-tests.md)（287 行，15 次 GET 无凭据、无登录、无交换端点）。O2a/O2b：`/auth` 纯客户端 SPA、GET 层无服务端校验，localhost 允许 / scheme 拒绝均推断，**保守值维持**；O7：无格式样例，维持 trim，需灰子真实授权记录；O11 权威明文 + **浏览器回调不受 app NSC 约束**（M4 硬前置降级为防御性配置）。残留确认 §6 灰子配合清单。lead 审阅合格。
+- 15:40 lead 汇总回写：to_be_answered **v0.3.0**（Q7/D 组状态更新；新增 F ObjectBox 取舍 F1–F4、G 借鉴 D-I1~D-I8、H1 配合清单）；本文件 **v0.9.0**（决策 25、任务 8 完成 + 9 新增、待办同步）。三份报告 + 两份文档 commit + push（E2 节奏）。
 
 ## 待办与悬而未决
 
@@ -176,8 +188,11 @@
 - [ ] 低风险 backlog 7 项：**B1–B4 灰子批示自行排期**（开发侧自主，B2 建议 M2 壳联调前做）；B5/B6 待排期、B7 待拍板（契约动作），见第 7 条
 - [x] **OAuth 接入 D-A~D-E 已拍板并落文档**（2026-12-02：契约 v0.2.1 + ADR-004 v1.2.0 + auth.ts 注释；详见 [tokendance-oauth.md](docs/references/tokendance-oauth.md)）
 - [x] **OAuth 契约缺口 R3/R5/R6 已决**（2026-12-02 灰子批示「采纳建议方向」；ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2 §6 注）
-- [ ] OAuth D 组实测**已授权**（2026-12-02「随时可以测试」），oauth-live-tests 子 agent 进行中 → docs/references/oauth-live-tests.md（O7 需真实授权，灰子配合）
-- [ ] **Q7 方向调整**：ObjectBox 可用性调研进行中（objectbox-research），embedding API 取舍依据结果；**Q10 仍等灰子调研**。勿自行发 embedding 实测请求（开关 embeddingDimensionsParam 保留）
+- [x] OAuth D 组实测完成（2026-12-02，[oauth-live-tests.md](docs/references/oauth-live-tests.md)）：四项不放宽保守值、不阻塞开工；残留确认 → H1（灰子配合清单）
+- [ ] **Q7 灰子自行调研/实测**（2026-12-02 二次批示）；ObjectBox 调研完成：不生成 embedding，三事实仍须实测；**Q10 仍等灰子调研**。勿自行发 embedding 实测请求（开关 embeddingDimensionsParam 保留）
 - [x] 待定项落定：多模态输入第一阶段不做（开放问题 9）；OAuth 档位 M3 手填必做、headless 有余量再做、回环推 M4（开放问题 8）
-- [ ] **三线调研/实测进行中**（objectbox-research / oauth-live-tests / intersoulligence-research，v4.1-flash-1017）；报告落盘后 lead 审阅回写；M3 向量方案待 ObjectBox 结果
+- [x] **三线调研/实测完成**（objectbox.md / oauth-live-tests.md / intersoulligence-memory-persona.md，v4.1-flash-1017）；lead 审阅合格并汇总至 to_be_answered v0.3.0（新增 F/G/H 组）
 - [x] **E2 push 节奏已决**：每里程碑确认无误后 commit+push；M1 `c752189` 已 push（2026-12-02 15:25）
+- [ ] **F1 ObjectBox 是否进 M3 主线**：待灰子看报告拍板（调研建议不进，维持纯 TS 暴力余弦）；拍板后 lead 回写决策 19 / ADR-002 措辞（报告 O11）；F2 spike 已决不做；F3 条件动作包待 F1；**F4 LICENSE 选型待拍板**（公开仓库尚无 LICENSE）
+- [ ] **G 组 intersoulligence 借鉴 D-I1~D-I8 待拍板**（M3/M5 范围与契约动作，见 to_be_answered G 组 / 报告 §5）
+- [ ] **H1 OAuth 残留确认**：灰子配合清单（O2a/O2b 浏览器渲染 + O7 真实授权记录格式），不阻塞开工
