@@ -3,13 +3,14 @@
 
 # ADR-004：单一模型出口与凭据边界
 
-- 状态：accepted（2026-12-01 灰子审定，随 M1 契约 v0.2.0 冻结；2026-12-02 v1.2.0 按灰子 OAuth 批示修订措辞与事实，状态不变）
+- 状态：accepted（2026-12-01 灰子审定，随 M1 契约 v0.2.0 冻结；2026-12-02 v1.2.0 按灰子 OAuth 批示修订措辞与事实；2026-12-02 v1.3.0 按灰子开放项清单批示落定 R3/R5/R6/E1，状态不变）
 - 日期：2026-12-01（最近修订 2026-12-02）
-- 修订：2026-12-01 v1.1.0（定稿：单一模型出口 + 凭据边界 + 错误语义，决策 1–11）；2026-12-02 v1.2.0（灰子批示 D-A~D-E：revoke 定为本地解绑、loopback 完成通知走轮询、手填入口原生、预填最小权限默认值、错误码口径收敛为「文档对齐、实现不动」；S256 措辞更正；OAuth 事实更正「无 client_id/state、交换响应仅 {key}、无远程吊销」）
+- 修订：2026-12-01 v1.1.0（定稿：单一模型出口 + 凭据边界 + 错误语义，决策 1–11）；2026-12-02 v1.2.0（灰子批示 D-A~D-E：revoke 定为本地解绑、loopback 完成通知走轮询、手填入口原生、预填最小权限默认值、错误码口径收敛为「文档对齐、实现不动」；S256 措辞更正；OAuth 事实更正「无 client_id/state、交换响应仅 {key}、无远程吊销」）；2026-12-02 v1.3.0（灰子 to_be_answered 批示：新增决策 12–14（R3 authUrl 由 Kotlin Custom Tabs 打开 / R5 codeChallenge 保留仅调试 / R6 exchange 错误映射与 verifier 保留），D-D 预填数值落定（E1））
 - 关联：ADR-001（适配器边界）、ADR-002（分层记忆，D1 降级）、ADR-003（人格与引擎解耦）
 
 > | 版本 | 日期 | 变更 |
 > |---|---|---|
+> | v1.3.0 | 2026-12-02 | 按灰子对 [开放项清单](../to_be_answered.md) 的批示落定：新增决策 12–14（R3 Kotlin 内打开 authUrl / R5 codeChallenge 仅调试 / R6 exchange 错误映射与 verifier 保留）；D-D 预填数值落定（E1：limit 最小值不限、预填 <10 元，expiration=30-days、quota_period=total 按建议）。状态 accepted 不变 |
 > | v1.2.0 | 2026-12-02 | 按灰子 2026-12-02 14:10 对 [OAuth 调研](../references/tokendance-oauth.md) 的批示修订：新增「2026-12-02 修订（灰子批示）」节（D-A~D-E + S256 措辞更正 + 决策 8 事实更正）；决策 10 措辞按 D-E 修订；决策 4 补「吊销 = 本地解绑」更正。状态 accepted 不变 |
 > | v1.1.0 | 2026-12-01 | 定稿：单一模型出口、凭据边界、错误语义（决策 1–11），随 M1 契约 v0.2.0 冻结 |
 
@@ -126,6 +127,38 @@ interface Credential {
 - 平台**仅对 headless 强制** S256；有回调应用的 PKCE 是可选的推荐项。
 - openPA **选择全程开启 S256**：回环模式的授权码经本机明文 HTTP 传输，PKCE 是唯一防截获手段。这是 openPA 的选择，不是平台对有回调应用的强制。
 - 契约 §6 措辞同步更正。
+
+## 2026-12-02 二次修订（开放项清单批示）
+
+灰子 2026-12-02 下午对 [to_be_answered.md](../to_be_answered.md) v0.1.0 总览表的批示：R3/R5/R6 采纳调研建议方向；E1 预填数值落定；D 组实测授权（「随时可以测试」）；E2 定为每里程碑确认无误后 commit+push。版本动作 v1.3.0（MINOR：新增决策 12–14 与 D-D 数值，接口形状不变）。
+
+### 决策 12（R3）：authUrl 由 Kotlin 侧打开
+
+- `auth.beginOAuth` 由 **Kotlin 在方法内直接启动 Custom Tabs（外部浏览器）打开 authUrl**；返回内核的 `authUrl` 仅作调试 / 兜底字段，TS 侧不承担打开逻辑。
+- 理由：应用内 WebView 打开会形成钓鱼面（用户无法核对地址栏）；Custom Tabs 提供可核对地址栏并共享浏览器登录态（调研 §6.1 #13、§5.3 R3）。
+- 落点：契约 v0.2.2 §6 `auth.beginOAuth` 注（注释级）；Kotlin `OAuthClient` / Custom Tabs 启动（M3-B headless / M4 loopback，依赖 androidx.browser）。
+
+### 决策 13（R5）：codeChallenge 保留，标注仅调试
+
+- `auth.beginOAuth` 返回的 `codeChallenge` **保留**（形状不变），标注**仅调试用**：公开值，内核不做任何 PKCE 计算，verifier 留在 Kotlin 侧。
+- M4 前随下一次 MINOR 再评估是否删除；本次不做形状动作。
+- 落点：契约 v0.2.2 §6 注；TS `auth.ts` 返回类型不动。
+
+### 决策 14（R6）：auth.exchange 错误映射与 verifier 保留
+
+- **超时（30s）** → `bridge_timeout`（§6 既有总则）。
+- **其它网络失败**（连接 / DNS / TLS 等，未获得 HTTP 响应）→ 复用 `model_unavailable`，`retryable=true`（语义：上游暂不可达；**不新增错误码**）。
+- **HTTP 403**（授权码无效 / 过期 / 已使用 / verifier 不匹配）→ `auth_invalid`；**verifier 保留至 10min TTL**，TTL 到期清除、需重新发起授权。
+- **HTTP 400**（回调地址 / PKCE 参数拼错，实现缺陷）→ 复用 `auth_invalid`，但 **message 必须带「HTTP 400」与归因文案**（实现 / 参数缺陷，非用户凭据问题；UI 文案与 403 区分，避免把实现 bug 伪装成「请重新授权」，承 R4 已定口径）；**verifier 清除**。
+- verifier 缺失 / TTL 过期 → 直接 `auth_invalid`，不发请求（既有流程，调研 §4.1）。
+- 落点：契约 v0.2.2 §6 `auth.exchange` 注（注释级，无新码）；Kotlin `OAuthClient` 错误分类与 verifier TTL 管理（M3-B）；TS 设置页重试文案。
+- 备注：网络失败与 400 的**具体复用码**为 lead 在「避免加码」约束下的具体化（调研列候选 `model_unavailable` / `bridge_timeout` 未定其一），记此备查；灰子可否决改派。
+
+### D-D 数值落定（E1）
+
+- 预填默认值：`expiration=30-days`、`quota_period=total`（按调研建议方向，灰子未另行批示）；**`limit` 金额最小值不限（平台下限 0.01 元）、预填最大值小于 10 元**（灰子批示「limit最小值不限，最大值小于10」；如 9.99，实施可在 <10 内微调）。
+- 用户可在授权页覆盖、应用事后无从得知 → UI 不得承诺具体有效期 / 限额（D-D 既有约束不变）。
+- 落点：契约 v0.2.2 §6 `auth.beginOAuth` 注；Kotlin `OAuthClient` authUrl 构造（M3-B）。
 
 ## 后果
 

@@ -1,12 +1,13 @@
 # M1 接口契约
 
-> 版本 v0.2.1 ｜ 2026-12-02 ｜ 作者：Alice（草案）→ Greyz 审定｜ 状态：**已冻结**（2026-12-01 22:08 灰子指示「其他按文档内容写」；2026-12-02 按灰子 OAuth 批示做语义澄清，版本动作 v0.2.1，**接口形状零变化**）
+> 版本 v0.2.2 ｜ 2026-12-02 ｜ 作者：Alice（草案）→ Greyz 审定｜ 状态：**已冻结**（2026-12-01 22:08 灰子指示「其他按文档内容写」；2026-12-02 按灰子 OAuth 批示做语义澄清，版本动作 v0.2.1；2026-12-02 按灰子开放项清单批示落定 R3/R5/R6/E1，版本动作 v0.2.2，**接口形状仍零变化**）
 >
 > 流程：本契约已冻结；冻结后修改契约须走 ADR + 版本号变更。**开放问题 7（embedding 实测）与 10（向量收窄档位）挂起**，待灰子调研后拍板；两项均不改接口面（VectorIndexAdapter 已冻结留位），不阻塞 M1 实现。其余开放问题（1–6、8、9）按 Alice 建议定案，见 §11。
-> 对应决策：Progress.md 决策 7（平台无关内核）、12（交付形式）、14（里程碑）；载体决策（DeviceCapabilityAdapter 进冻结清单，Bridge 消息协议即其契约）；ADR-004 v1.2.0（单一模型出口与凭据边界）；ADR-001 v1.1.0 / ADR-002 v1.2.0（分层记忆与 D1 降级）。
+> 对应决策：Progress.md 决策 7（平台无关内核）、12（交付形式）、14（里程碑）；载体决策（DeviceCapabilityAdapter 进冻结清单，Bridge 消息协议即其契约）；ADR-004 v1.3.0（单一模型出口与凭据边界）；ADR-001 v1.1.0 / ADR-002 v1.2.0（分层记忆与 D1 降级）。
 >
 > | 版本 | 日期 | 变更 |
 > |---|---|---|
+> | v0.2.2 | 2026-12-02 | 按灰子对 [开放项清单](../to_be_answered.md) 的批示落定（PATCH：六接口与 `auth.*` 形状**逐项零变化**）：§6 `auth.beginOAuth` 注落定 R3（authUrl 由 Kotlin Custom Tabs 打开，返回值仅调试）/ R5（codeChallenge 仅调试字段，保留）/ E1 预填数值（expiration=30-days、quota_period=total、limit 最小值不限且预填 <10 元）；新增 `auth.exchange` 注 R6（超时→bridge_timeout；网络失败→model_unavailable retryable；403→auth_invalid+verifier 保留至 TTL；400→auth_invalid+message 带 HTTP 400 归因+verifier 清除；不新增错误码）；§11 开放问题 7 状态注记（ObjectBox 调研先行）。依据 ADR-004 v1.3.0 决策 12–14 |
 > | v0.2.1 | 2026-12-02 | 语义澄清（PATCH：六接口与 `auth.*` 的参数 / 结果 / 超时值**逐项零变化**）：按灰子 2026-12-02 14:10 对 OAuth 调研的批示（D-A~D-E + D1），修订 §2 凭据 / 传输码语义（D-E）、§6 `auth.*` 注释（D-A 本地解绑 / D-B 轮询通知 / D-C 原生手填 / D-D 预填最小权限）、§8 嵌入路径失败降级语义（D1），并更正 S256 强制范围措辞；依据 [tokendance-oauth.md](../references/tokendance-oauth.md) §3 核对表、§5.3 R1–R7、§6.2 O9/O10/O13。未决项 R3（谁打开 authUrl）/ R5（codeChallenge 冗余）/ R6（exchange 网络错误映射）保持原样 |
 > | v0.2.0 | 2026-12-01 | 冻结：开放问题 1–6、8、9 按建议定案；7、10 挂起待灰子调研（不阻塞实现，不向 TokenDance 发实测请求）；实现澄清一处：echo 引擎的 `embeddingModel` 标记为 `'fake-embedder@1024'`，与真实模型标记区分，保证切换真实引擎时触发索引全量重建（ADR-002 决策 8 的字符串比较语义）；schema 补全一处：`EngineBinding.modelId?`（对齐 ADR-004 决策 3，草案漏写） |
 > | v0.2.0-draft | 2026-12-01 | 按当晚架构讨论修订（见 [讨论纪要](../references/2026-12-01-architecture-discussion.md)）：第六接口 VectorIndexAdapter；embedding 进第一阶段（qwen3.7-text-embedding@1024）；打分扩为三项；凭据与网络请求下沉 Kotlin 侧（TokenDance 单一出口）；Bridge 增 net.* / auth.*；Credential 影子类型；错误语义按 TokenDance-Recovery-Action 分流 |
@@ -282,7 +283,8 @@ type BridgeMessage =
 - **S256 措辞更正（v0.2.1）**：平台**仅对 headless 模式强制** S256；openPA **两种模式全程开启** S256——回环模式的授权码经本机明文 HTTP 传输，PKCE 是唯一防截获手段。这是 openPA 的选择，不是平台对有回调应用的强制。
 - `auth.status` 注（v0.2.1）：**纯本地读元数据**（`EncryptedSharedPreferences` 中的 `source` / `label` / `boundAt`），**不做存活探测**（不引入任何需凭据请求）；解密失败 / Keystore 失效 → 清空并返回 `null`（由内核映射 `auth_required`）。
 - `auth.setApiKey` 注（v0.2.1，D-C）：手填 Key 的输入入口为**原生**（Android Dialog / 原生设置页），明文不经 WebView DOM / Bridge JSON / V8；**Bridge 层仍须把该方法 `params` 视为敏感字段，禁止打日志**（异常栈同样不得含 `params` 原文）。不校验服务端（无校验接口，且属凭据请求）。
-- `auth.beginOAuth` 注（v0.2.1，D-D / D-B）：Kotlin 拼 `authUrl` 时**预填最小权限默认值**（`expiration` / `limit` 等，具体数值 M3 实施时定）；**用户在授权页可覆盖，且应用事后无从得知**（交换响应无元数据）→ **UI 不得承诺具体有效期 / 限额**，只能作说明文案。谁打开 `authUrl`（R3）仍待拍板，本契约不约束。loopback 完成通知（M4，D-B）：**不新增 `evt`**，由 TS 轮询 `auth.status`（建议间隔 2–3s、上限 10min），契约形状零改动。
+- `auth.beginOAuth` 注（v0.2.1，D-D / D-B；v0.2.2，R3/R5/E1）：Kotlin 拼 `authUrl` 时**预填最小权限默认值**——**数值已落定（E1）**：`expiration=30-days`、`quota_period=total`、`limit` 金额最小值不限（平台下限 0.01 元）、**预填最大值小于 10 元**（如 9.99，实施可在 <10 内微调）。**用户在授权页可覆盖，且应用事后无从得知**（交换响应无元数据）→ **UI 不得承诺具体有效期 / 限额**，只能作说明文案。**authUrl 由 Kotlin 侧在方法内直接启动 Custom Tabs（外部浏览器）打开**（R3 已定）；返回的 `authUrl` 仅作调试 / 兜底字段，TS 不承担打开逻辑；**`codeChallenge` 为仅调试字段**（R5 已定：公开值，内核不做任何 PKCE 计算，verifier 留 Kotlin 侧；字段保留，M4 前再评估删除）。loopback 完成通知（M4，D-B）：**不新增 `evt`**，由 TS 轮询 `auth.status`（建议间隔 2–3s、上限 10min），契约形状零改动。
+- `auth.exchange` 注（v0.2.2，R6；ADR-004 决策 14）：错误映射——**超时（30s）** → `bridge_timeout`；**其它网络失败**（连接 / DNS / TLS 等，未获得 HTTP 响应）→ 复用 `model_unavailable`（`retryable=true`，不新增码）；**HTTP 403**（码无效 / 过期 / 已使用 / verifier 不匹配）→ `auth_invalid`，**verifier 保留至 10min TTL**（到期清除、需重新授权）；**HTTP 400**（回调地址 / PKCE 拼错，实现缺陷）→ 复用 `auth_invalid`，但 **message 必须带「HTTP 400」与归因文案**（与 403 文案区分，避免把实现 bug 伪装成「请重新授权」），**verifier 清除**。verifier 缺失 / TTL 过期 → 直接 `auth_invalid`，不发请求。注释级，无新增错误码。
 - `auth.revoke` 注（v0.2.1，D-A）：语义为**本地解绑**——删本地密文 + 清内存引用 + 清 verifier；**平台无远程吊销 API**，服务端该 Key 仍有效、仍可能继续扣费。UI 必须提示该事实，并深链 `https://tokendance.space/keys` 供用户自行禁用 / 删除。
 
 - 超时 → `AdapterError('bridge_timeout')`；WebView 未注入 Bridge → `bridge_unavailable`（CLI / 浏览器调试环境降级为 Mock）。
@@ -398,7 +400,7 @@ openPA/
 | 4 | 工具链 | **pnpm + tsc + esbuild + vitest** | ✅ 定案 |
 | 5 | 记忆写入 | **第一阶段仅 memory.write 内置工具**，自动抽取第二阶段 | ✅ 定案 |
 | 6 | 流式输出 | **第一阶段非流式**，第二阶段再议 | ✅ 定案 |
-| 7 | embedding 实测（v0.2.0） | 待灰子调研后拍板：模型 id 可用、参数名（dimensions/dimension）、text_type 是否透传。**实现侧不向 TokenDance 发实测请求**；Node 适配器按 OpenAI 标准 `dimensions` 参数写死里可配，实测后一键切换 | ⏸ 挂起 |
+| 7 | embedding 实测（v0.2.0） | 待灰子调研后拍板：模型 id 可用、参数名（dimensions/dimension）、text_type 是否透传。**实现侧不向 TokenDance 发实测请求**；Node 适配器按 OpenAI 标准 `dimensions` 参数写死里可配，实测后一键切换。**2026-12-02 灰子指示：先行调研 ObjectBox 向量数据库可用性，embedding API 取舍依据调研结果**（objectbox-research 进行中，报告将落 docs/references/objectbox.md） | ⏸ 挂起（方向调整） |
 | 8 | OAuth 档位（v0.2.0） | **M3 手填 Key 必做；headless 粘贴有余量再做；回环推 M4** | ✅ 定案 |
 | 9 | 多模态输入（v0.2.0） | **第一阶段不做**（图像输出已砍；输入侧留第二阶段） | ✅ 定案 |
 | 10 | M3 向量收窄预案（v0.2.0） | 待灰子调研后拍板。M1 实现不受影响：VectorIndexAdapter / FakeEmbedder / 嵌入队列按契约全量实现（离线确定性），真实 embedding 接入档位随 7/10 结论定 | ⏸ 挂起 |

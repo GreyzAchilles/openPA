@@ -1,11 +1,13 @@
 # openPA Progress
 
-> 版本 v0.7.0 ｜ 最后更新 2026-12-02 14:20
+> 版本 v0.8.0 ｜ 最后更新 2026-12-02 15:30
 >
 > **本文档角色**：开发 agent 的接手文档。每个新 session 先读本文件了解当前进度，并从「当前开发任务」一节获取任务。[plan.md](plan.md) 是灰子观察进度与调整方向的入口，方向性变更以 plan.md 为准；本文件负责把它翻译成可执行任务并记录执行状态。开发 agent 完成工作后必须回写本文件（进度日志 + 待办 + 当前任务）。
 
 | 版本 | 日期 | 作者 | 变更内容 |
 |------|------|------|---------|
+| v0.8.0 | 2026-12-02 | Greyz & Alice | 灰子开放项清单批示落盘：R3/R5/R6 采纳建议（ADR-004 **v1.3.0** 决策 12–14 / 契约 **v0.2.2**，形状零变化）、E1 数值落定（limit 最小值不限、预填 <10 元）、E2 每里程碑确认无误后 commit+push（**M1 c752189 已 push**）、D 组实测授权（随时可以测试）、B1–B4 自行排期、Q7 方向调整为 ObjectBox 调研先行。三 v4.1-flash-1017 子 agent 派出（ObjectBox 可用性 / OAuth D 组实测 / intersoulligence 记忆&人格设计）；文档更新与 push 由 lead 执行 |
+| v0.7.1 | 2026-12-02 | Greyz & Alice | 灰子指示：开放项汇总为 [docs/to_be_answered.md](docs/to_be_answered.md)（v0.1.0，18 项，每项含描述/来源/作用范围/建议方向；拍板后标 ✅ 记落点不删除）。本文件待办区挂指针 |
 | v0.7.0 | 2026-12-02 | Greyz & Alice | 灰子批示：D-A~D-E 采用调研建议、D1 选 injector 降级方案、不实测、改动交子 agent、完成后 commit。两子 agent 执行：D1 修复（injector/queue 降级不抛穿，it.fails 转正 + 新增 11 用例，**13 文件 187 用例全绿**）；OAuth 决策落文档（契约 **v0.2.1** 形状零变化、ADR-002/004 升 **v1.2.0**、auth.ts 仅注释）。D2 经 D-E 文档对齐收敛。验证门五步复跑全绿；**灰子授权 commit 已执行（不 push）** |
 | v0.6.1 | 2026-12-02 | Greyz & Alice | 灰子指示调研 TokenDance OAuth 文档：oauth-research 子 agent 产出 [docs/references/tokendance-oauth.md](docs/references/tokendance-oauth.md)（v0.1.0，7 来源页，证据分级）。15 条假设核对：2 条更正（S256 仅 headless 强制；auth.revoke 无远程吊销只能本地解绑），其余证实。契约缺口 R1–R7 与新待决 D-A–D-E 记录在案，均待灰子拍板，未动冻结契约 |
 | v0.6.0 | 2026-12-02 | Greyz & Alice | M1 收尾完成：依赖装通（npmmirror 一次过）+ 补写 7 个测试文件（合计 12 文件 176 用例全绿，含 1 个 it.fails 已知缺陷记录）；lead 修源码 5 处（loop.ts 导入 / injector 延迟构建 / 检查点先于 afterTool / CLI 管道生命周期×2）；验证门 typecheck→test→build→bundle→CLI 冒烟全绿。**M1 验收达成，待灰子过目与提交决定**；新增待决 D1（embed 路径可恢复错误抛穿 loop）/ D2（ADR-004 与契约 §2 错误码口径差）与低风险 backlog |
@@ -17,7 +19,7 @@
 
 ## 当前阶段
 
-**M0 已完成；M1 验收达成并已 commit（2026-12-02，灰子授权，未 push）：契约 v0.2.1（形状零变化）、四份 ADR accepted（002/004 升 v1.2.0）；D1 嵌入降级修复完成，13 测试文件 187 用例全绿；typecheck / test / build / bundle:webview / CLI 冒烟五门全绿。下一步 M2（安卓第一屏）**。整体计划见 [plan.md](plan.md)。
+**M0 已完成；M1 验收达成、已 commit 并已 push（2026-12-02，灰子授权，`c752189` 在公开仓库）：契约 v0.2.2（形状零变化）、四份 ADR accepted（002 v1.2.0 / 004 v1.3.0）；D1 嵌入降级修复完成，13 测试文件 187 用例全绿；typecheck / test / build / bundle:webview / CLI 冒烟五门全绿。开放项清单首轮批示已落盘（R3/R5/R6/E1/E2，见 [to_be_answered.md](docs/to_be_answered.md) v0.2.0）。三线调研/实测进行中（ObjectBox 可用性 / OAuth D 组实测 / intersoulligence 记忆&人格设计）。下一步 M2（安卓第一屏）；M3 向量方案待 ObjectBox 调研结果**。整体计划见 [plan.md](plan.md)。
 
 ## 当前开发任务（新 session 从这里接手）
 
@@ -30,13 +32,18 @@
    - [x] **源码修复（lead，5 处，均未 commit）**：① loop.ts 补 ModelAdapter type import（TS2304 挡 typecheck）；② injector 改为 start() 校验人格后构建（修「缺 memoryPolicy 的坏 JSON 构造期 TypeError」「缺省 injection 子字段人格 run() 崩」，兑现契约 §7 默认补齐与明确拒绝）；③ 工具轮重排为 push tool 消息 → checkpoint → afterTool（对齐本文件「工具后检查点」已定案语义；loop.test.ts 对应断言同步更新）；④⑤ CLI 管道输入生命周期：输入行串行化 + close 时 drain 在途 turn 再退出 + readline 关闭后 prompt 守卫（修管道冒烟吞回复 / ERR_USE_AFTER_CLOSE）。
    - [x] **验证全绿（2026-12-02 13:38）**：typecheck ✓ → test 176/176 ✓ → build ✓ → bundle:webview ✓（dist/openpa-webview.js 36.1kb）→ CLI 冒烟 ✓（echo 管道输入：两条回复 + /events 完整事件序列 + exit 0）。**M1 验收达成**。
    - [ ] 全部改动**未 commit**（规范：除非灰子明确要求不 commit/push）；**当前任务：请灰子过目 M1 验收并定提交**。
-5. **挂起（等灰子调研，勿自行发实测请求）**：开放问题 7（embedding 实测：模型 id / dimensions vs dimension / text_type）与 10（M3 向量收窄档位）。实现侧已留好开关：TokenDanceModel 构造参数 `embeddingDimensionsParam`（缺省 'dimensions'）。
+5. **挂起（勿自行发 embedding 实测请求）**：开放问题 7 **方向调整（2026-12-02 灰子指示）**——先行调研 ObjectBox 向量数据库可用性（objectbox-research 子 agent 进行中），embedding API 三事实（模型 id / dimensions vs dimension / text_type）依据调研结果取舍；开放问题 10（M3 向量收窄档位）仍等灰子调研。实现侧已留好开关：TokenDanceModel 构造参数 `embeddingDimensionsParam`（缺省 'dimensions'）。
 6. **M2 预备**：apps/android/ 仅 README 占位（壳职责与 Bridge 协议索引），Gradle 工程 M2 再建；webview bundle 入口 packages/adapters/src/webview/entry.ts 已写好（bootstrapOpenPA：Bridge 检测→组装→start→挂 window.openpa）。
 7. **已决与 backlog（2026-12-02）**：
    - ~~D1【高】嵌入路径抛穿 loop~~ **已修复（灰子 14:10 选降级方案，子 agent 执行）**：injector.select 的 query embed / vector.search 失败 → 可恢复码 notice、其它 error 事件，降级纯关键词检索 similarity=0；flush 失败批次重新入队不丢项、双写失败逐项兜底；syncIndex 单项失败按 stale 重排；loop.ts 未动。it.fails 转正 + 新增 11 用例。语义记入契约 v0.2.1 §8 与 ADR-002 v1.2.0。取舍两处（lead 认可）：无凭据轮 notice 为 2 条（嵌入 + 补全各一）；memory.embedded 只报双写成功项。
    - ~~D2【中】错误码口径差~~ **已收敛（D-E，文档对齐、实现不动）**：auth_required=未绑定；auth_invalid=Recovery-Action 明示 reauthorize；model_unauthorized=无该头的裸 401/403（传输层码保留）。ADR-004 v1.2.0 决策 10 措辞修订 + 契约 v0.2.1 §2 注。
-   - **OAuth 契约缺口仍待拍板 3 项**：R3（谁打开 authUrl，调研建议 Kotlin 内打开）、R5（beginOAuth 返回 codeChallenge 冗余字段）、R6（auth.exchange 网络失败映射与 verifier 保留策略）。R1/R2/R4/R7 已随 D-A/D-B/D-E/D-D 定案。
-   - **【低】backlog 7 项**：embed 批量 >20 抛 RangeError 而非 AdapterError（§0.4 口径）；BridgeClient.handleMessage 不校验 v=1、畸形消息可抛未捕获 TypeError；IndexedDbStorage 首次 open 失败缓存 rejected Promise 永久不可用；FileStorage.queryMemory IO 异常未包装 storage_* 错误码；TokenDanceModel.embed([]) 直接返回 [] 而 BridgeModel.embed([]) 发 net.embed（行为不一致）；向量 top-k 含 identity 向量占槽后才过滤（§8 未明确 identity 是否参与向量检索）；§4「仅凭 candidates/scored/selected 三事件复现」payload 缺 updatedAt / content 长度（现测试用存储元数据补，M3 前需明确：补 payload 字段或契约接受元数据复算）。
+   - ~~OAuth 契约缺口仍待拍板 3 项~~ **已决（2026-12-02 灰子批示「采纳建议方向」）**：R3 authUrl 由 Kotlin Custom Tabs 打开（返回值仅调试）；R5 codeChallenge 保留 + 标注仅调试（M4 前再评估删除）；R6 超时→bridge_timeout / 网络失败→model_unavailable retryable / 403→auth_invalid + verifier 保留至 10min TTL / 400→auth_invalid + message 带 HTTP 400 归因 + verifier 清除（不新增码）。落点：ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2 §6（注释级，形状零变化）。R1/R2/R4/R7 此前已随 D-A/D-B/D-E/D-D 定案。
+   - **【低】backlog 7 项**：embed 批量 >20 抛 RangeError 而非 AdapterError（§0.4 口径）；BridgeClient.handleMessage 不校验 v=1、畸形消息可抛未捕获 TypeError；IndexedDbStorage 首次 open 失败缓存 rejected Promise 永久不可用；FileStorage.queryMemory IO 异常未包装 storage_* 错误码；TokenDanceModel.embed([]) 直接返回 [] 而 BridgeModel.embed([]) 发 net.embed（行为不一致）；向量 top-k 含 identity 向量占槽后才过滤（§8 未明确 identity 是否参与向量检索）；§4「仅凭 candidates/scored/selected 三事件复现」payload 缺 updatedAt / content 长度（现测试用存储元数据补，M3 前需明确：补 payload 字段或契约接受元数据复算）。**2026-12-02 灰子批示：B1–B4 开发侧自行排期**（B2 建议 M2 壳联调前做）；B5/B6 待排期、B7 待拍板。
+8. **三线调研/实测进行中（2026-12-02 15:26 派出，v4.1-flash-1017 子 agent，写域互斥，各只写自己的 reference 文档）**：
+   - objectbox-research：ObjectBox 向量数据库在 openPA 的可用性（能力事实 / 平台支持 / 许可证 / Bridge 接合 / 对 ADR-001/002 与契约的冲击 / M3 排期 / 备选对比）→ docs/references/objectbox.md。**M3 向量方案与 Q7 取舍以此为依据**。
+   - oauth-live-tests：D 组四项实测（O2a localhost 回调 / O2b 自定义 scheme / O7 headless 授权码形态 / O11 Android 明文回环策略），灰子已授权「随时可以测试」；凭据/登录红线不变 → docs/references/oauth-live-tests.md。
+   - intersoulligence-research：intersoulligence（`D:\GithubPlay\WorkSpace\intersoulligence`，只读）记忆&人格设计盘点 + openPA 可借鉴点（M3/M5 参考）→ docs/references/intersoulligence-memory-persona.md。
+   - 红线：不做 git 操作、不改契约/ADR/源码、不读 secrets；报告落盘后 lead 审阅并回写本文件。
 
 ### 实现侧已定的工程细节（源码 docstring 有载，接手勿重复决策）
 
@@ -73,6 +80,8 @@
 | 20 | Agent loop 借鉴 | maxSteps 16–24；工具错误不抛穿 loop；网络重试指数退避（取消不重试）；单会话单任务槽；四钩子（beforeModel/afterModel/beforeTool/afterTool）；工具后检查点落库；一次运行一条助手消息。不借流式 / 收件箱插队 / 中途压缩 | 有效（2026-12-01 晚） |
 | 21 | OAuth 接入（D-A~D-E） | revoke=本地解绑 + /keys 深链（平台无远程吊销）；loopback 完成通知走 TS 轮询 auth.status（不新增 evt）；手填 Key 入口原生（明文不经 WebView）；预填最小权限默认值（用户可覆盖、UI 不承诺）；错误码文档对齐（model_unauthorized 传输层码保留）。契约 v0.2.1 / ADR-004 v1.2.0，依据 tokendance-oauth.md | 有效（2026-12-02 灰子批示） |
 | 22 | 嵌入失败降级（D1） | query embed / flush / syncIndex 失败不抛穿：可恢复码 notice、其它 error；select 降级纯关键词 similarity=0；失败批次重排不丢数据；loop 流程不动。ADR-002 v1.2.0 / 契约 §8 | 有效（2026-12-02 灰子批示） |
+| 23 | OAuth 契约缺口落定（R3/R5/R6/E1） | authUrl 由 Kotlin Custom Tabs 打开（返回值仅调试）；codeChallenge 保留 + 仅调试标注（M4 前再评估删除）；exchange 超时→bridge_timeout / 网络失败→model_unavailable retryable / 403→auth_invalid + verifier 保留至 TTL / 400→message 带 HTTP 400 归因 + verifier 清除；预填 expiration=30-days、quota_period=total、limit 最小值不限且预填 <10 元。ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2 | 有效（2026-12-02 灰子批示） |
+| 24 | 开放项节奏与授权 | Q7 先调研 ObjectBox 可用性、embedding 取舍依据结果；D 组实测授权（随时可以测试）；B1–B4 开发侧自行排期；**E2：每里程碑确认无误后 commit+push**（M1 已 push）；调研/测试交 v4.1-flash-1017 子 agent，文档更新与 push 由 lead 执行 | 有效（2026-12-02 灰子批示） |
 
 ### 载体决策（2026-12-01 全部落定）
 
@@ -143,9 +152,17 @@
 - 14:12 两子 agent 并行派出（tokendance-v4.1-flash-1017，写域互斥）：fix-d1-embed-degrade（injector/queue 源码 + 测试）/ docs-oauth-decisions（契约 + ADR + auth.ts 注释）。
 - 14:16 docs-oauth-decisions 完成：契约 v0.2.1（PATCH，六接口与 auth.* 形状逐项零变化）、ADR-004 v1.2.0（D-A~D-E + S256 措辞更正 + 决策 10 修订）、ADR-002 v1.2.0（D1）、auth.ts 仅 docstring；tsc + 52 契约用例绿；R3/R5/R6 未决项未写入。
 - 14:18 fix-d1-embed-degrade 完成：select/flush/syncIndex 降级不抛穿（统一分流与 loop.ts model.complete catch 同口径），it.fails 转正 + injector 5 例 + embeddingQueue 6 例；loop.ts 未动。lead 复跑验证门：typecheck ✓ / **13 文件 187 用例全绿** / build ✓ / bundle 37.9kb ✓ / CLI 冒烟 ✓。
-- 14:20 回写本文件 v0.7.0；**git commit 执行（灰子授权，含 M1 全部源码/测试/文档与本轮修复；未 push）**，hash 见 git log。
+- 14:20 回写本文件 v0.7.0；**git commit 执行（灰子授权，含 M1 全部源码/测试/文档与本轮修复；未 push）**，commit `c752189`（67 文件，+10008/−23）。
+- 14:25 灰子指示：开放项汇总为 [docs/to_be_answered.md](docs/to_be_answered.md)（v0.1.0，18 项，每项含描述/来源/作用范围/建议方向，已决项归档不重复跟踪）；回写本文件 v0.7.1。本轮文档改动未 commit（待灰子指示）。
+- 15:15 新 session：读 homerepo AGENTS.md → 经 repos/product.md 指针进 openPA，读本文件与 docs/to_be_answered.md，发现灰子已在总览表「状态」列填入批示（R3/R5/R6 采纳建议、Q7 尝试 ObjectBox、D 组允许、E1 limit<10、E2 每里程碑 commit+push），详情节与 ADR/契约尚未同步；向灰子汇报并请示。
+- 15:24 灰子指示：① 调研 ObjectBox 可用性，embedding API 取舍依据调研结果；② D 组随时可以测试；③ 先 push 一版；④ 其余批示落文档。另先行调研 intersoulligence 的记忆&人格设计（repo 指针自 homerepo）。调研/测试交 v4.1-flash-1017 子 agent，文档更新与 push 由 lead 执行。
+- 15:25 **git push 执行**（灰子授权）：`c752189` 推送公开仓库（73cee27..c752189）。
+- 15:26 三子 agent 并行派出（objectbox-research / oauth-live-tests / intersoulligence-research，写域互斥，各只写自己的 reference 文档；红线：不做 git、不改契约/ADR/源码、不读 secrets）。
+- 15:30 lead 文档落盘：ADR-004 **v1.3.0**（新增决策 12–14：R3 Kotlin Custom Tabs / R5 codeChallenge 仅调试 / R6 exchange 错误映射与 verifier 保留；D-D 数值落定 E1）；契约 **v0.2.2**（PATCH，§6 beginOAuth/exchange 注 + §11 Q7 状态注记，形状零变化、无新错误码）；to_be_answered.md **v0.2.0**（✅ 记落点不删除）；本文件 v0.8.0 回写。文档 commit + push（按 E2 节奏）。
 
 ## 待办与悬而未决
+
+- 📌 **开放项单一索引：[docs/to_be_answered.md](docs/to_be_answered.md)**（v0.2.0，18 项：A 组 R3/R5/R6 已决；B 组 Q7 方向调整（ObjectBox 调研先行）/ Q10 挂起；C 组 B1–B4 方向已决（自行排期）、B5/B6 待排期、B7 待拍板；D 组实测已授权（进行中）；E 组 E1/E2 已决。逐项拍板入口，下列条目与之同步）
 
 - [x] 载体三决策（安卓壳方案 / 第一批权限清单 / CLI 与观察窗去留），2026-12-01 全部落定
 - [x] 重排 plan.md 里程碑（M1–M6），2026-12-01 定稿（v0.3.0，记忆先行，按 12-25 倒推）
@@ -154,11 +171,13 @@
 - [x] M1：灰子评审契约 + 审定四份 ADR → **契约冻结 v0.2.0**（2026-12-01 22:08；开放问题 1–6、8、9 定案：IndexedDB / bigram 回落 / JSON / pnpm+tsc+esbuild+vitest / 仅 memory.write / 非流式 / OAuth 手填 M3 必做 / 多模态不做）
 - [x] M1：monorepo 脚手架 + core / adapters / cli 源码落盘（2026-12-01 晚，**未经编译与测试验证**）
 - [x] **M1 收尾**：pnpm install（npmmirror）→ 补完 7 个测试文件（12 文件 176 用例）→ typecheck + test + build + bundle + CLI 冒烟全绿 → **M1 验收达成（2026-12-02）**
-- [x] **灰子过目 M1 验收 + 定提交**：2026-12-02 14:10 授权 commit，已执行（未 push；push 仍需灰子明确要求）
+- [x] **灰子过目 M1 验收 + 定提交**：2026-12-02 14:10 授权 commit，已执行；15:25 灰子授权 push，已执行（E2 节奏：每里程碑确认无误后 commit+push）
 - [x] **D1【高】已修复**（降级方案，187 用例绿）；**D2【中】已收敛**（D-E 文档对齐）。详见「当前开发任务」第 7 条
-- [ ] 低风险 backlog 7 项（错误类型 / Bridge 健壮性 / 存储健壮性 / 空 embed 行为 / identity 向量占槽 / 事件 payload 字段），见第 7 条
+- [ ] 低风险 backlog 7 项：**B1–B4 灰子批示自行排期**（开发侧自主，B2 建议 M2 壳联调前做）；B5/B6 待排期、B7 待拍板（契约动作），见第 7 条
 - [x] **OAuth 接入 D-A~D-E 已拍板并落文档**（2026-12-02：契约 v0.2.1 + ADR-004 v1.2.0 + auth.ts 注释；详见 [tokendance-oauth.md](docs/references/tokendance-oauth.md)）
-- [ ] **OAuth 契约缺口仍待拍板**：R3（谁打开 authUrl）/ R5（codeChallenge 冗余字段）/ R6（exchange 网络错误映射与 verifier 保留）
-- [ ] OAuth 需实测项（localhost vs 127.0.0.1 / 自定义 scheme / Android 明文回环策略 / headless 授权码形态）在红线内未实测，须灰子授权后单独做
-- [ ] **挂起等灰子调研**：开放问题 7（embedding 实测：模型 id / 维度参数名 / text_type 透传）与 10（M3 向量收窄档位）。实现已留开关（embeddingDimensionsParam），勿自行发实测请求
+- [x] **OAuth 契约缺口 R3/R5/R6 已决**（2026-12-02 灰子批示「采纳建议方向」；ADR-004 v1.3.0 决策 12–14 / 契约 v0.2.2 §6 注）
+- [ ] OAuth D 组实测**已授权**（2026-12-02「随时可以测试」），oauth-live-tests 子 agent 进行中 → docs/references/oauth-live-tests.md（O7 需真实授权，灰子配合）
+- [ ] **Q7 方向调整**：ObjectBox 可用性调研进行中（objectbox-research），embedding API 取舍依据结果；**Q10 仍等灰子调研**。勿自行发 embedding 实测请求（开关 embeddingDimensionsParam 保留）
 - [x] 待定项落定：多模态输入第一阶段不做（开放问题 9）；OAuth 档位 M3 手填必做、headless 有余量再做、回环推 M4（开放问题 8）
+- [ ] **三线调研/实测进行中**（objectbox-research / oauth-live-tests / intersoulligence-research，v4.1-flash-1017）；报告落盘后 lead 审阅回写；M3 向量方案待 ObjectBox 结果
+- [x] **E2 push 节奏已决**：每里程碑确认无误后 commit+push；M1 `c752189` 已 push（2026-12-02 15:25）
